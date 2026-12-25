@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Hewad Studio — Brand Motion Piece</title>
+<title>Hewad Studio — Small Mac Apps That Feel Built In</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 1920px;
     height: 1080px;
     overflow: hidden;
-    background: #07080c;
-    color: #f4f1ea;
-    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+    background: #07090e;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   #stage {
@@ -19,318 +19,795 @@
     width: 1920px;
     height: 1080px;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 42%, #131724 0%, #090b12 58%, #050609 100%);
+    background: #07090e;
   }
   canvas#bg {
     position: absolute;
     inset: 0;
     width: 1920px;
     height: 1080px;
+    z-index: 1;
   }
 
-  /* Subtle cinematic letterbox frame & corner reticles */
-  .hud {
-    position: absolute;
-    inset: 44px 64px;
-    pointer-events: none;
-    z-index: 20;
-  }
-  .hud-top, .hud-bottom {
-    position: absolute;
-    left: 0; right: 0;
-    display: flex;
-    justify-content: space-between;
+  /* Hewad Studio exact skewed two-bar logo mark */
+  .hewad-logo {
+    display: inline-flex;
+    gap: 6px;
+    transform: skew(-16deg);
     align-items: center;
-    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
-    font-size: 16px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(244, 241, 234, 0.48);
   }
-  .hud-top { top: 0; }
-  .hud-bottom { bottom: 0; }
-  .hud-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #f5a623;
-    margin-right: 12px;
-    box-shadow: 0 0 12px rgba(245, 166, 35, 0.9);
-    vertical-align: middle;
+  .hewad-logo i {
+    display: block;
+    background: #8ccfff;
+    height: 44px;
+    width: 11px;
+    border-radius: 3px;
+    box-shadow: 0 0 22px rgba(140, 207, 255, 0.55);
   }
-  .corner {
-    position: absolute;
-    width: 22px;
-    height: 22px;
-    border-color: rgba(245, 166, 35, 0.42);
-    border-style: solid;
-  }
-  .c-tl { top: 28px; left: 42px; border-width: 1.5px 0 0 1.5px; }
-  .c-tr { top: 28px; right: 42px; border-width: 1.5px 1.5px 0 0; }
-  .c-bl { bottom: 28px; left: 42px; border-width: 0 0 1.5px 1.5px; }
-  .c-br { bottom: 28px; right: 42px; border-width: 0 1.5px 1.5px 0; }
+  .hewad-logo i:nth-child(2) { height: 27px; }
+  .hewad-logo.sm { gap: 4px; }
+  .hewad-logo.sm i { height: 26px; width: 7px; border-radius: 2px; }
+  .hewad-logo.sm i:nth-child(2) { height: 16px; }
+  .hewad-logo.xl { gap: 9px; }
+  .hewad-logo.xl i { height: 68px; width: 17px; border-radius: 5px; box-shadow: 0 0 36px rgba(140, 207, 255, 0.72); }
+  .hewad-logo.xl i:nth-child(2) { height: 42px; }
 
-  /* Progress rail along bottom */
-  .rail-wrap {
+  /* Persistent ultra-clean top brand chrome */
+  #topbar {
     position: absolute;
-    left: 64px;
-    right: 64px;
-    bottom: 84px;
-    height: 2px;
-    background: rgba(244, 241, 234, 0.1);
-    z-index: 18;
+    top: 40px;
+    left: 68px;
+    right: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 30;
+    pointer-events: none;
   }
-  .rail-fill {
+  .tb-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: -0.03em;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .tb-pill {
+    padding: 9px 20px;
+    border-radius: 100px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(16, 22, 36, 0.55);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #99d9ff;
+  }
+
+  /* Subtle bottom progress line */
+  #progress-rail {
+    position: absolute;
+    left: 68px;
+    right: 68px;
+    bottom: 36px;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 30;
+    overflow: hidden;
+  }
+  #progress-fill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, #f5a623, #ffd480);
-    box-shadow: 0 0 14px rgba(245, 166, 35, 0.8);
+    background: linear-gradient(90deg, #15bfff, #8ccfff, #73ffcd);
+    box-shadow: 0 0 14px rgba(140, 207, 255, 0.8);
   }
 
-  /* Scene layers */
   .scene {
     position: absolute;
     inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
     z-index: 10;
     opacity: 0;
     pointer-events: none;
   }
 
-  /* ACT 1: Ignition & Brand Reveal */
-  #act1 .horizon {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    height: 2px;
-    width: 0px;
-    background: linear-gradient(90deg, transparent, #ffd27d 25%, #ffffff 50%, #ffd27d 75%, transparent);
-    box-shadow: 0 0 36px 4px rgba(245, 166, 35, 0.65);
-  }
-  #act1 .monogram-wrap {
-    margin-bottom: 34px;
-  }
-  .eyebrow {
-    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
-    font-size: 18px;
-    letter-spacing: 0.36em;
-    color: #f5b94c;
-    text-transform: uppercase;
-    margin-bottom: 22px;
-  }
-  .title-mask {
-    overflow: hidden;
-    padding: 8px 24px;
-  }
-  .brand-title {
-    font-size: 122px;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-indent: 0.2em;
-    line-height: 1.05;
-    color: #f7f4ee;
-    text-shadow: 0 12px 48px rgba(0, 0, 0, 0.65);
-  }
-  .brand-sub {
-    margin-top: 24px;
-    font-size: 26px;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: rgba(244, 241, 234, 0.68);
-    font-weight: 400;
-  }
-
-  /* ACT 2: Manifesto */
-  #act2 {
-    align-items: flex-start;
-    padding: 0 180px;
-  }
-  .act-kicker {
-    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
-    font-size: 18px;
-    letter-spacing: 0.32em;
-    color: #f5a623;
-    text-transform: uppercase;
-    margin-bottom: 36px;
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-  .kicker-line {
-    display: inline-block;
-    width: 64px;
-    height: 1.5px;
-    background: #f5a623;
-  }
-  .manifesto-line {
-    font-size: 92px;
-    line-height: 1.18;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: rgba(244, 241, 234, 0.28);
-    margin-bottom: 12px;
-  }
-  .manifesto-line .em {
-    font-family: "Liberation Serif", "DejaVu Serif", serif;
-    font-style: italic;
-    font-weight: 400;
-    position: relative;
-    display: inline-block;
-    padding-right: 8px;
-  }
-  .em-bar {
-    position: absolute;
-    left: 0;
-    bottom: 4px;
-    height: 4px;
-    width: 0%;
-    background: linear-gradient(90deg, #f5a623, #64d2ff);
-    border-radius: 2px;
-  }
-  .manifesto-foot {
-    margin-top: 44px;
-    font-size: 28px;
-    color: rgba(244, 241, 234, 0.68);
-    max-width: 980px;
-    line-height: 1.5;
-  }
-
-  /* ACT 3: Three Pillars */
-  #act3 {
-    padding: 0 110px;
-  }
-  .pillars-head {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 52px;
-  }
-  .pillars-title {
-    font-size: 60px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  .pillars-title span {
-    font-family: "Liberation Serif", "DejaVu Serif", serif;
-    font-style: italic;
-    font-weight: 400;
-    color: #f5b94c;
-  }
-  .pillars-grid {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 36px;
-  }
-  .card {
-    position: relative;
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.018) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 24px;
-    padding: 44px 40px 46px;
-    height: 520px;
+  /* ========== SCENE 1: HOOK ========== */
+  #s-hook {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
-    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 120px;
   }
-  .card::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(245, 166, 35, 0.85), transparent);
+  .hook-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 24px;
+    border-radius: 100px;
+    border: 1px solid rgba(140, 207, 255, 0.35);
+    background: rgba(33, 67, 114, 0.32);
+    color: #99d9ff;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-bottom: 36px;
   }
-  .card-num {
-    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
-    font-size: 16px;
-    letter-spacing: 0.28em;
-    color: #f5b94c;
+  .hook-h1 {
+    font-size: 108px;
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    line-height: 1.03;
+    max-width: 1440px;
+    background: linear-gradient(180deg, #ffffff 35%, #b8d8f8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
-  .card-viz {
-    width: 100%;
-    height: 200px;
+  .hook-h1 .accent {
+    background: linear-gradient(90deg, #8ccfff, #15bfff, #73ffcd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hook-brand-reveal {
+    margin-top: 52px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 40px;
+    border-radius: 26px;
+    background: rgba(16, 24, 42, 0.72);
+    border: 1px solid rgba(140, 207, 255, 0.28);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55), 0 0 60px rgba(33, 67, 114, 0.45);
+  }
+  .hook-brand-name {
+    font-size: 46px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: #ffffff;
+  }
+  .hook-chips {
+    margin-top: 32px;
+    display: flex;
+    gap: 14px;
+  }
+  .chip {
+    padding: 10px 22px;
+    border-radius: 100px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 18px;
+    font-weight: 600;
+    color: #d6e2f5;
+  }
+
+  /* ========== SCENE 2: EDGEDIAL (Split 40/60 Hardware Macro) ========== */
+  #s-edgedial {
+    display: grid;
+    grid-template-columns: 40% 60%;
+    align-items: center;
+    padding: 80px 100px;
+    gap: 40px;
+  }
+  .app-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .app-squircle {
+    width: 66px;
+    height: 66px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 28px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+  .app-tag {
+    font-size: 20px;
+    font-weight: 600;
+    color: #8ccfff;
+    letter-spacing: 0.02em;
+  }
+  .app-h2 {
+    font-size: 76px;
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    line-height: 1.04;
+    margin-bottom: 24px;
+  }
+  .app-lead {
+    font-size: 26px;
+    line-height: 1.48;
+    color: #b4bccb;
+    max-width: 560px;
+    margin-bottom: 34px;
+  }
+  .edge-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    max-width: 540px;
+  }
+  .edge-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 19px;
+    font-weight: 600;
+    color: #d7dfec;
+    transition: none;
+  }
+  .edge-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Sleek MacBook Deck + Force Touch Trackpad */
+  .ed-stage {
+    position: relative;
+    height: 760px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .card-name {
-    font-size: 40px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    margin-bottom: 14px;
-    color: #f7f4ee;
+  .mac-deck {
+    position: relative;
+    width: 920px;
+    height: 600px;
+    border-radius: 40px;
+    background: linear-gradient(155deg, #272c38 0%, #171b24 55%, #0f1219 100%);
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 50px 120px rgba(0, 0, 0, 0.78), inset 0 2px 2px rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: perspective(1400px) rotateX(16deg) rotateY(-8deg);
   }
-  .card-desc {
+  .trackpad {
+    position: relative;
+    width: 640px;
+    height: 410px;
+    border-radius: 26px;
+    background: linear-gradient(160deg, #1f2430 0%, #141821 100%);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 4px 24px rgba(0, 0, 0, 0.65), 0 0 60px rgba(21, 191, 255, 0.12);
+    overflow: hidden;
+  }
+  .tp-strip {
+    position: absolute;
+    border-radius: 99px;
+    opacity: 0.22;
+  }
+  .tp-right { right: 12px; top: 24px; bottom: 24px; width: 12px; background: #15bfff; box-shadow: 0 0 28px #15bfff; }
+  .tp-left { left: 12px; top: 24px; bottom: 24px; width: 12px; background: #ff9f43; box-shadow: 0 0 28px #ff9f43; }
+  .tp-top { top: 12px; left: 32px; right: 32px; height: 11px; background: #a55eea; box-shadow: 0 0 28px #a55eea; }
+  .tp-bottom { bottom: 12px; left: 32px; right: 32px; height: 11px; background: #26de81; box-shadow: 0 0 28px #26de81; }
+
+  .tp-finger {
+    position: absolute;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255,255,255,0.96) 0%, rgba(21,191,255,0.65) 45%, rgba(21,191,255,0) 75%);
+    box-shadow: 0 0 32px rgba(21, 191, 255, 0.9);
+    opacity: 0;
+  }
+  .tp-ripple {
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 2.5px solid #8ccfff;
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0;
+  }
+
+  /* Glassmorphic macOS Floating HUD */
+  .mac-hud {
+    position: absolute;
+    top: 34px;
+    right: 36px;
+    width: 340px;
+    padding: 24px 28px;
+    border-radius: 26px;
+    background: rgba(18, 24, 38, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(21, 191, 255, 0.22);
+    z-index: 15;
+  }
+  .hud-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .hud-label { font-size: 20px; font-weight: 600; color: #dbe7fa; }
+  .hud-val { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; color: #15bfff; }
+  .hud-bars {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 5px;
+    height: 22px;
+  }
+  .hud-bar {
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .hud-bar.on {
+    background: #15bfff;
+    box-shadow: 0 0 12px rgba(21, 191, 255, 0.75);
+  }
+  .hud-sub {
+    margin-top: 14px;
+    font-size: 14px;
+    color: #9bb0cf;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* ========== SCENE 3: CORNERCRAFT (macOS Desktop + 120Hz Slide-Over Drawer) ========== */
+  #s-cornercraft {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 78px 100px 56px;
+  }
+  .cc-header {
+    width: 100%;
+    max-width: 1560px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 26px;
+  }
+  .cc-desktop {
+    position: relative;
+    width: 1560px;
+    height: 700px;
+    border-radius: 26px;
+    overflow: hidden;
+    background: radial-gradient(circle at 22% 28%, #1f3c73 0%, #0e182e 48%, #080c17 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 42px 110px rgba(0, 0, 0, 0.75);
+  }
+  .mac-menubar {
+    height: 40px;
+    background: rgba(12, 16, 26, 0.78);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .cc-main-win {
+    position: absolute;
+    left: 72px;
+    top: 84px;
+    width: 980px;
+    height: 550px;
+    border-radius: 18px;
+    background: rgba(16, 20, 30, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55);
+    padding: 20px 26px;
+  }
+  .win-dots { display: flex; gap: 9px; margin-bottom: 22px; }
+  .win-dots span { width: 13px; height: 13px; border-radius: 50%; display: block; }
+  .cc-code-line {
+    height: 16px;
+    border-radius: 6px;
+    background: rgba(140, 207, 255, 0.14);
+    margin-bottom: 16px;
+  }
+  .cc-hotspot {
+    position: absolute;
+    top: 40px;
+    right: 0;
+    width: 70px;
+    height: 70px;
+    background: radial-gradient(circle at top right, rgba(140, 207, 255, 0.85), transparent 72%);
+    opacity: 0;
+  }
+  .cc-drawer {
+    position: absolute;
+    top: 66px;
+    right: 22px;
+    width: 470px;
+    height: 590px;
+    border-radius: 24px;
+    background: rgba(20, 27, 44, 0.94);
+    border: 1.5px solid rgba(140, 207, 255, 0.36);
+    box-shadow: -20px 30px 90px rgba(0, 0, 0, 0.72), 0 0 40px rgba(140, 207, 255, 0.18);
+    padding: 26px;
+    transform: translateX(540px);
+  }
+  .drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+  .drawer-title { font-size: 24px; font-weight: 700; color: #ffffff; }
+  .drawer-pill {
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: rgba(115, 255, 205, 0.16);
+    border: 1px solid rgba(115, 255, 205, 0.4);
+    color: #73ffcd;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .cal-item {
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.055);
+    border-left: 4px solid #8ccfff;
+    margin-bottom: 14px;
+  }
+  .cal-item.green { border-left-color: #73ffcd; }
+  .cal-item.amber { border-left-color: #ff9f43; }
+  .cal-time { font-size: 14px; color: #8ccfff; font-weight: 600; margin-bottom: 5px; }
+  .cal-name { font-size: 20px; font-weight: 600; color: #ffffff; }
+  .cal-sub { font-size: 15px; color: #9eb0cb; margin-top: 4px; }
+
+  .cc-cursor {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    z-index: 25;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.65));
+  }
+
+  /* ========== SCENE 4: KEYTAPPER (3D Tactile Keyboard + Live Audio Waves) ========== */
+  #s-keytapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 64px 100px;
+  }
+  .kt-top {
+    text-align: center;
+    margin-bottom: 34px;
+  }
+  .kt-pill-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 24px;
+    border-radius: 100px;
+    background: rgba(165, 94, 234, 0.16);
+    border: 1px solid rgba(165, 94, 234, 0.45);
+    color: #d6b4ff;
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .kt-board {
+    position: relative;
+    width: 1220px;
+    padding: 36px 42px;
+    border-radius: 32px;
+    background: linear-gradient(160deg, #1d222e 0%, #10131b 100%);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 46px 110px rgba(0, 0, 0, 0.78), inset 0 2px 3px rgba(255, 255, 255, 0.18);
+    transform: perspective(1200px) rotateX(18deg);
+  }
+  .kt-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .keycap {
+    position: relative;
+    width: 112px;
+    height: 98px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #2b3140 0%, #1b202b 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 0 #0c0f16, 0 14px 24px rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .keycap.space { width: 540px; font-size: 20px; letter-spacing: 0.18em; }
+  .keycap.pressed {
+    transform: translateY(8px);
+    background: linear-gradient(180deg, #274c77 0%, #15bfff 100%);
+    color: #ffffff;
+    border-color: #99d9ff;
+    box-shadow: 0 2px 0 #0c0f16, 0 0 40px rgba(21, 191, 255, 0.85);
+  }
+  .kt-eq {
+    margin-top: 44px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+    height: 86px;
+  }
+  .kt-eq-bar {
+    width: 14px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #73ffcd, #15bfff);
+    box-shadow: 0 0 16px rgba(21, 191, 255, 0.5);
+    height: 12px;
+  }
+
+  /* ========== SCENE 5: SOLVNOTE (Authentic Dark Scratchpad + Inline Auto Math) ========== */
+  #s-solvnote {
+    display: grid;
+    grid-template-columns: 38% 62%;
+    align-items: center;
+    padding: 76px 100px;
+    gap: 44px;
+  }
+  .sn-window {
+    position: relative;
+    width: 100%;
+    height: 680px;
+    border-radius: 26px;
+    background: #171b24;
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 42px 110px rgba(0, 0, 0, 0.78), 0 0 70px rgba(115, 255, 205, 0.12);
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    overflow: hidden;
+  }
+  .sn-sidebar {
+    background: #11151d;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+    gap: 18px;
+  }
+  .sn-slot {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+  }
+  .sn-slot.active {
+    border-color: #ffffff;
+    box-shadow: 0 0 18px rgba(115, 255, 205, 0.7);
+  }
+  .sn-body {
+    padding: 26px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sn-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .sn-badges { display: flex; gap: 10px; }
+  .sn-badge {
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.07);
+    color: #c7d4ea;
+  }
+  .sn-badge.mint { background: rgba(115, 255, 205, 0.16); color: #73ffcd; }
+  .sn-content {
+    flex: 1;
+    padding-top: 28px;
+    font-family: ui-monospace, "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 28px;
+    line-height: 1.85;
+    color: #edf3fc;
+  }
+  .sn-math-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.035);
+    margin-bottom: 16px;
+  }
+  .sn-ans {
+    padding: 4px 16px;
+    border-radius: 10px;
+    background: rgba(115, 255, 205, 0.16);
+    color: #73ffcd;
+    font-weight: 700;
+    opacity: 0;
+  }
+  .sn-check {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Liberation Sans", sans-serif;
+    font-size: 25px;
+    color: #d7e2f5;
+    margin-top: 14px;
+    opacity: 0;
+  }
+  .sn-box {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #73ffcd;
+    color: #07090e;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 18px;
+  }
+  .sn-sketch-wrap {
+    margin-top: 16px;
+    height: 145px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ========== SCENE 6: MANIFESTO (Kinetic Pillars) ========== */
+  #s-manifesto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 120px;
+  }
+  .man-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    width: 100%;
+    max-width: 1580px;
+    margin-bottom: 54px;
+  }
+  .man-card {
+    padding: 44px 38px;
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02));
+    border: 1.5px solid rgba(140, 207, 255, 0.24);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+  }
+  .man-num {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #8ccfff;
+    margin-bottom: 18px;
+  }
+  .man-title {
+    font-size: 54px;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    margin-bottom: 14px;
+  }
+  .man-sub {
     font-size: 22px;
     line-height: 1.48;
-    color: rgba(244, 241, 234, 0.72);
+    color: #b4bccb;
   }
-
-  /* ACT 4: Signature Lockup */
-  #act4 .halo {
-    position: absolute;
-    width: 680px;
-    height: 680px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(245, 166, 35, 0.22) 0%, rgba(100, 210, 255, 0.08) 42%, transparent 72%);
-    filter: blur(18px);
-  }
-  #act4 .lockup-mark {
-    margin-bottom: 32px;
-    position: relative;
-    z-index: 2;
-  }
-  #act4 .lockup-title {
-    font-size: 112px;
+  .man-punch {
+    font-size: 86px;
     font-weight: 700;
-    letter-spacing: 0.22em;
-    text-indent: 0.22em;
-    color: #f7f4ee;
-    position: relative;
-    z-index: 2;
-  }
-  #act4 .lockup-rule {
-    width: 240px;
-    height: 2px;
-    margin: 30px auto;
-    background: linear-gradient(90deg, transparent, #f5a623, transparent);
-    position: relative;
-    z-index: 2;
-  }
-  #act4 .lockup-tag {
-    font-family: "Liberation Serif", "DejaVu Serif", serif;
-    font-style: italic;
-    font-size: 44px;
-    letter-spacing: 0.04em;
-    color: #ffd588;
-    position: relative;
-    z-index: 2;
-  }
-  #act4 .lockup-meta {
-    margin-top: 34px;
-    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
-    font-size: 18px;
-    letter-spacing: 0.34em;
-    color: rgba(244, 241, 234, 0.52);
-    text-transform: uppercase;
-    position: relative;
-    z-index: 2;
+    letter-spacing: -0.055em;
+    background: linear-gradient(90deg, #ffffff 10%, #8ccfff 55%, #73ffcd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    opacity: 0;
   }
 
-  /* Global fade overlay for crisp bookends */
+  /* ========== SCENE 7: OUTRO / CTA ========== */
+  #s-outro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 100px;
+  }
+  .outro-lockup {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 24px;
+  }
+  .outro-name {
+    font-size: 106px;
+    font-weight: 700;
+    letter-spacing: -0.055em;
+  }
+  .outro-tag {
+    font-size: 32px;
+    color: #b8c6dc;
+    letter-spacing: -0.02em;
+    margin-bottom: 44px;
+  }
+  .outro-dock {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 44px;
+  }
+  .dock-app {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 24px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .dock-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
+  }
+  .dock-txt { text-align: left; }
+  .dock-title { font-size: 20px; font-weight: 700; color: #ffffff; }
+  .dock-price { font-size: 15px; color: #8ccfff; font-weight: 600; }
+  .outro-cta-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .cta-primary {
+    padding: 20px 44px;
+    border-radius: 100px;
+    background: #ffffff;
+    color: #07090e;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    box-shadow: 0 18px 60px rgba(140, 207, 255, 0.35);
+  }
+  .cta-bundle {
+    padding: 20px 34px;
+    border-radius: 100px;
+    border: 1.5px solid rgba(140, 207, 255, 0.45);
+    background: rgba(33, 67, 114, 0.35);
+    color: #99d9ff;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
   #fade {
     position: absolute;
     inset: 0;
-    background: #040508;
-    z-index: 40;
+    background: #04060a;
+    z-index: 50;
     opacity: 0;
     pointer-events: none;
   }
@@ -340,146 +817,325 @@
 <div id="stage">
   <canvas id="bg" width="1920" height="1080"></canvas>
 
-  <div class="corner c-tl"></div>
-  <div class="corner c-tr"></div>
-  <div class="corner c-bl"></div>
-  <div class="corner c-br"></div>
-
-  <div class="hud">
-    <div class="hud-top">
-      <div><span class="hud-dot"></span>HEWAD STUDIO</div>
-      <div id="hud-act">01 / IDENTITY</div>
+  <div id="topbar">
+    <div class="tb-brand">
+      <span class="hewad-logo sm"><i></i><i></i></span>
+      <span>Hewad Studio</span>
     </div>
-    <div class="hud-bottom">
-      <div>MOTION • 3D • CODE</div>
-      <div id="hud-tc">00:00:00</div>
-    </div>
+    <div class="tb-pill" id="tb-section">hewad-studio-apps.pages.dev</div>
   </div>
 
-  <div class="rail-wrap"><div class="rail-fill" id="rail-fill"></div></div>
-
-  <!-- ACT 1: 0.0s - 2.5s -->
-  <section class="scene" id="act1">
-    <div class="horizon" id="a1-horizon"></div>
-    <div class="monogram-wrap" id="a1-mark">
-      <svg width="144" height="144" viewBox="0 0 144 144" fill="none">
-        <rect id="m-frame" x="10" y="10" width="124" height="124" rx="26" stroke="#f5a623" stroke-width="2.5" stroke-dasharray="496" stroke-dashoffset="496" />
-        <path id="m-h1" d="M46 38 V106" stroke="#f7f4ee" stroke-width="9" stroke-linecap="round" stroke-dasharray="68" stroke-dashoffset="68" />
-        <path id="m-h2" d="M98 38 V106" stroke="#f7f4ee" stroke-width="9" stroke-linecap="round" stroke-dasharray="68" stroke-dashoffset="68" />
-        <path id="m-bar" d="M46 72 H98" stroke="#f5a623" stroke-width="9" stroke-linecap="round" stroke-dasharray="52" stroke-dashoffset="52" />
-      </svg>
+  <!-- SCENE 1: HOOK -->
+  <section class="scene" id="s-hook">
+    <div class="hook-badge" id="h-badge">NATIVE MACOS UTILITIES  •  NO SUBSCRIPTIONS</div>
+    <h1 class="hook-h1" id="h-title">Small Mac apps that feel <span class="accent">built into macOS.</span></h1>
+    <div class="hook-brand-reveal" id="h-brand">
+      <span class="hewad-logo"><i></i><i></i></span>
+      <span class="hook-brand-name">Hewad Studio</span>
     </div>
-    <div class="eyebrow" id="a1-eyebrow">DESIGN &amp; MOTION ENGINEERING</div>
-    <div class="title-mask"><div class="brand-title" id="a1-title">HEWAD STUDIO</div></div>
-    <div class="brand-sub" id="a1-sub">CRAFTING VISUAL STORIES IN CODE</div>
-  </section>
-
-  <!-- ACT 2: 2.5s - 5.5s -->
-  <section class="scene" id="act2">
-    <div class="act-kicker" id="a2-kicker"><span class="kicker-line"></span>WHAT WE STAND FOR</div>
-    <div class="manifesto-line" id="a2-l1">Built on <span class="em" id="a2-w1">craft<span class="em-bar" id="a2-b1"></span></span>,</div>
-    <div class="manifesto-line" id="a2-l2">driven by <span class="em" id="a2-w2">code<span class="em-bar" id="a2-b2"></span></span>,</div>
-    <div class="manifesto-line" id="a2-l3">designed to <span class="em" id="a2-w3">move<span class="em-bar" id="a2-b3"></span></span>.</div>
-    <div class="manifesto-foot" id="a2-foot">
-      We unite cinema-grade visual direction with programmable 2D, 3D, and audio-reactive engines—turning bold ideas into living motion.
+    <div class="hook-chips" id="h-chips">
+      <div class="chip">EdgeDial</div>
+      <div class="chip">CornerCraft</div>
+      <div class="chip">KeyTapper</div>
+      <div class="chip">SolvNote</div>
+      <div class="chip">Tab Overview</div>
     </div>
   </section>
 
-  <!-- ACT 3: 5.5s - 9.0s -->
-  <section class="scene" id="act3">
-    <div class="pillars-head" id="a3-head">
+  <!-- SCENE 2: EDGEDIAL -->
+  <section class="scene" id="s-edgedial">
+    <div>
+      <div class="app-kicker">
+        <div class="app-squircle" style="background:linear-gradient(135deg,#0d4b7a,#15bfff);color:#fff;">ED</div>
+        <div class="app-tag">EDGEDIAL  •  LITE FREE · PRO $9</div>
+      </div>
+      <h2 class="app-h2">Trackpad edges as hardware dials.</h2>
+      <p class="app-lead">Glide any Force Touch trackpad border for volume, brightness, keyboard backlight, and tabs—with crisp haptic ticks.</p>
+      <div class="edge-legend">
+        <div class="edge-pill" id="ep-right"><span class="edge-swatch" style="background:#15bfff"></span>Right · Volume</div>
+        <div class="edge-pill" id="ep-left"><span class="edge-swatch" style="background:#ff9f43"></span>Left · Brightness</div>
+        <div class="edge-pill" id="ep-top"><span class="edge-swatch" style="background:#a55eea"></span>Top · Browser Tabs</div>
+        <div class="edge-pill" id="ep-bottom"><span class="edge-swatch" style="background:#26de81"></span>Bottom · Backlight</div>
+      </div>
+    </div>
+
+    <div class="ed-stage">
+      <div class="mac-hud" id="ed-hud">
+        <div class="hud-head">
+          <div class="hud-label" id="ed-hud-label">Volume</div>
+          <div class="hud-val" id="ed-hud-val">32%</div>
+        </div>
+        <div class="hud-bars" id="ed-hud-bars"></div>
+        <div class="hud-sub" id="ed-hud-sub">Force Touch Haptic Ticks · 0.0% Idle CPU</div>
+      </div>
+
+      <div class="mac-deck" id="ed-deck">
+        <div class="trackpad">
+          <div class="tp-strip tp-right" id="tp-right"></div>
+          <div class="tp-strip tp-left" id="tp-left"></div>
+          <div class="tp-strip tp-top" id="tp-top"></div>
+          <div class="tp-strip tp-bottom" id="tp-bottom"></div>
+          <div class="tp-ripple" id="tp-ripple"></div>
+          <div class="tp-finger" id="tp-finger"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: CORNERCRAFT -->
+  <section class="scene" id="s-cornercraft">
+    <div class="cc-header">
       <div>
-        <div class="act-kicker" style="margin-bottom:14px;"><span class="kicker-line"></span>CORE PRINCIPLES</div>
-        <div class="pillars-title">Three pillars of <span>Hewad Studio</span></div>
+        <div class="app-kicker" style="margin-bottom:10px;">
+          <div class="app-squircle" style="width:52px;height:52px;font-size:22px;border-radius:14px;background:linear-gradient(135deg,#1d4ed8,#73ffcd);color:#07090e;">CC</div>
+          <div class="app-tag">CORNERCRAFT  •  $14 ONE-TIME</div>
+        </div>
+        <h2 class="app-h2" style="font-size:58px;margin-bottom:0;">Slide apps in from any corner at 120 Hz.</h2>
       </div>
+      <div class="tb-pill" style="font-size:18px;padding:12px 24px;">Hover to peek · Click to pin · Zero Spaces switching</div>
     </div>
-    <div class="pillars-grid">
-      <div class="card" id="c1">
-        <div class="card-num">01 / CLARITY</div>
-        <div class="card-viz">
-          <svg width="180" height="180" viewBox="0 0 180 180" fill="none">
-            <circle cx="90" cy="90" r="72" stroke="rgba(244,241,234,0.18)" stroke-width="1.5" />
-            <circle id="v1-ring" cx="90" cy="90" r="46" stroke="#f5a623" stroke-width="2.5" stroke-dasharray="289" stroke-dashoffset="289" />
-            <line x1="90" y1="8" x2="90" y2="172" stroke="rgba(244,241,234,0.16)" stroke-width="1" />
-            <line x1="8" y1="90" x2="172" y2="90" stroke="rgba(244,241,234,0.16)" stroke-width="1" />
-            <circle id="v1-core" cx="90" cy="90" r="9" fill="#ffd588" />
-          </svg>
+
+    <div class="cc-desktop">
+      <div class="mac-menubar">
+        <div>⌘ &nbsp; Xcode &nbsp; File &nbsp; Edit &nbsp; View &nbsp; Window</div>
+        <div>CornerCraft · 120 Hz &nbsp;&nbsp; 9:41 AM</div>
+      </div>
+
+      <div class="cc-main-win">
+        <div class="win-dots">
+          <span style="background:#ff5f56"></span>
+          <span style="background:#ffbd2e"></span>
+          <span style="background:#27c93f"></span>
         </div>
-        <div>
-          <div class="card-name">CLARITY</div>
-          <div class="card-desc">Every frame earns its place. Zero noise—pure visual focus and rhythm.</div>
+        <div class="cc-code-line" style="width:42%;background:rgba(140,207,255,0.28);"></div>
+        <div class="cc-code-line" style="width:76%;"></div>
+        <div class="cc-code-line" style="width:64%;"></div>
+        <div class="cc-code-line" style="width:82%;background:rgba(115,255,205,0.16);"></div>
+        <div class="cc-code-line" style="width:58%;"></div>
+        <div class="cc-code-line" style="width:72%;"></div>
+        <div class="cc-code-line" style="width:48%;"></div>
+        <div class="cc-code-line" style="width:68%;"></div>
+      </div>
+
+      <div class="cc-hotspot" id="cc-hotspot"></div>
+
+      <div class="cc-drawer" id="cc-drawer">
+        <div class="drawer-head">
+          <div class="drawer-title">Today &amp; Messages</div>
+          <div class="drawer-pill" id="cc-pin-pill">0.06s · 120 Hz</div>
+        </div>
+        <div class="cal-item">
+          <div class="cal-time">10:00 AM · DESIGN REVIEW</div>
+          <div class="cal-name">EdgeDial v2 Haptic Calibration</div>
+          <div class="cal-sub">MacBook Pro Force Touch tuning</div>
+        </div>
+        <div class="cal-item green">
+          <div class="cal-time">MESSAGE · JUST NOW</div>
+          <div class="cal-name">Alex Rivera</div>
+          <div class="cal-sub">“EdgeDial feels like Apple shipped it!”</div>
+        </div>
+        <div class="cal-item amber">
+          <div class="cal-time">2:30 PM · RELEASE</div>
+          <div class="cal-name">Power-User Bundle Update</div>
+          <div class="cal-sub">Notarized Universal build ready</div>
         </div>
       </div>
 
-      <div class="card" id="c2">
-        <div class="card-num">02 / CRAFT</div>
-        <div class="card-viz">
-          <svg width="210" height="160" viewBox="0 0 210 160" fill="none">
-            <path d="M18 134 H192" stroke="rgba(244,241,234,0.15)" stroke-width="1.5" />
-            <path d="M18 134 V24" stroke="rgba(244,241,234,0.15)" stroke-width="1.5" />
-            <path id="v2-curve" d="M22 130 C 78 130, 82 28, 188 28" stroke="#64d2ff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="260" stroke-dashoffset="260" />
-            <circle id="v2-dot" cx="22" cy="130" r="8" fill="#f5a623" />
-          </svg>
-        </div>
-        <div>
-          <div class="card-name">CRAFT</div>
-          <div class="card-desc">Editorial typography, intentional easing, and pixel-level polish built in code.</div>
-        </div>
-      </div>
-
-      <div class="card" id="c3">
-        <div class="card-num">03 / MOMENTUM</div>
-        <div class="card-viz">
-          <svg width="180" height="180" viewBox="0 0 180 180" fill="none">
-            <ellipse id="v3-e1" cx="90" cy="90" rx="70" ry="26" stroke="#f5a623" stroke-width="2" transform="rotate(-24 90 90)" />
-            <ellipse id="v3-e2" cx="90" cy="90" rx="70" ry="26" stroke="#64d2ff" stroke-width="2" transform="rotate(36 90 90)" />
-            <circle id="v3-sat" cx="160" cy="90" r="7" fill="#ffffff" />
-            <circle cx="90" cy="90" r="12" fill="rgba(245,166,35,0.28)" stroke="#f5a623" stroke-width="2" />
-          </svg>
-        </div>
-        <div>
-          <div class="card-name">MOMENTUM</div>
-          <div class="card-desc">Audio-synced pacing and kinetic storytelling that make ideas feel alive.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ACT 4: 9.0s - 12.0s -->
-  <section class="scene" id="act4">
-    <div class="halo" id="a4-halo"></div>
-    <div class="lockup-mark" id="a4-mark">
-      <svg width="126" height="126" viewBox="0 0 144 144" fill="none">
-        <rect x="10" y="10" width="124" height="124" rx="26" stroke="#f5a623" stroke-width="2.5" />
-        <path d="M46 38 V106" stroke="#f7f4ee" stroke-width="9" stroke-linecap="round" />
-        <path d="M98 38 V106" stroke="#f7f4ee" stroke-width="9" stroke-linecap="round" />
-        <path d="M46 72 H98" stroke="#f5a623" stroke-width="9" stroke-linecap="round" />
+      <svg class="cc-cursor" id="cc-cursor" viewBox="0 0 32 32" fill="none">
+        <path d="M5 3L25 16L15 18L11 28L5 3Z" fill="#ffffff" stroke="#07090e" stroke-width="2" stroke-linejoin="round"/>
       </svg>
     </div>
-    <div class="lockup-title" id="a4-title">HEWAD STUDIO</div>
-    <div class="lockup-rule" id="a4-rule"></div>
-    <div class="lockup-tag" id="a4-tag">Where craft meets motion.</div>
-    <div class="lockup-meta" id="a4-meta">HEWAD STUDIO  •  BUILT TO MOVE</div>
   </section>
 
+  <!-- SCENE 4: KEYTAPPER -->
+  <section class="scene" id="s-keytapper">
+    <div class="kt-top">
+      <div class="kt-pill-row">KEYTAPPER  •  24 SYNTHESIZED SWITCHES  •  $4.99 ONE-TIME</div>
+      <h2 class="app-h2" style="font-size:74px;margin-bottom:10px;">Rich mechanical clicks on any laptop.</h2>
+    </div>
+
+    <div class="kt-board" id="kt-board">
+      <div class="kt-row">
+        <div class="keycap" id="k-Q">Q</div>
+        <div class="keycap" id="k-W">W</div>
+        <div class="keycap" id="k-E">E</div>
+        <div class="keycap" id="k-R">R</div>
+        <div class="keycap" id="k-T">T</div>
+        <div class="keycap" id="k-Y">Y</div>
+        <div class="keycap" id="k-U">U</div>
+        <div class="keycap" id="k-I">I</div>
+      </div>
+      <div class="kt-row">
+        <div class="keycap" id="k-A">A</div>
+        <div class="keycap" id="k-S">S</div>
+        <div class="keycap" id="k-D">D</div>
+        <div class="keycap" id="k-F">F</div>
+        <div class="keycap" id="k-G">G</div>
+        <div class="keycap" id="k-H">H</div>
+        <div class="keycap" id="k-J">J</div>
+        <div class="keycap" id="k-K">K</div>
+      </div>
+      <div class="kt-row" style="margin-bottom:0;">
+        <div class="keycap space" id="k-SPACE">THOCKY TACTILE</div>
+      </div>
+    </div>
+
+    <div class="kt-eq" id="kt-eq"></div>
+  </section>
+
+  <!-- SCENE 5: SOLVNOTE -->
+  <section class="scene" id="s-solvnote">
+    <div>
+      <div class="app-kicker">
+        <div class="app-squircle" style="background:linear-gradient(135deg,#0f766e,#73ffcd);color:#07090e;">SN</div>
+        <div class="app-tag" style="color:#73ffcd;">SOLVNOTE  •  $12 ONE-TIME</div>
+      </div>
+      <h2 class="app-h2">Your private scratchpad for thinking.</h2>
+      <p class="app-lead">Instant inline Auto Math, freehand sketching, checklists, passcode-locked slots, and self-destructing notes—100% local.</p>
+    </div>
+
+    <div class="sn-window" id="sn-window">
+      <div class="sn-sidebar">
+        <div class="sn-slot active" style="background:#73ffcd;"></div>
+        <div class="sn-slot" style="background:#8ccfff;"></div>
+        <div class="sn-slot" style="background:#ff9f43;"></div>
+        <div class="sn-slot" style="background:#a55eea;"></div>
+        <div class="sn-slot" style="background:#ff6b81;"></div>
+      </div>
+      <div class="sn-body">
+        <div class="sn-toolbar">
+          <div style="font-size:20px;font-weight:700;color:#8ccfff;">Slot 01 · Quick Math &amp; Sketch</div>
+          <div class="sn-badges">
+            <div class="sn-badge mint">Auto Math ON</div>
+            <div class="sn-badge">🔒 PIN Lock</div>
+            <div class="sn-badge">⏱ 24h Self-Destruct</div>
+          </div>
+        </div>
+
+        <div class="sn-content">
+          <div class="sn-math-row">
+            <span id="sn-expr1"></span>
+            <span class="sn-ans" id="sn-ans1">= $180 / yr</span>
+          </div>
+          <div class="sn-math-row">
+            <span id="sn-expr2"></span>
+            <span class="sn-ans" id="sn-ans2">= $27 once</span>
+          </div>
+          <div class="sn-check" id="sn-chk1"><span class="sn-box">✓</span><span>100% local on-device · zero telemetry</span></div>
+          <div class="sn-check" id="sn-chk2"><span class="sn-box">✓</span><span>Mac &amp; Windows · instant inline sketching</span></div>
+
+          <div class="sn-sketch-wrap">
+            <svg width="680" height="120" viewBox="0 0 680 120" fill="none">
+              <path id="sn-sketch1" d="M36 92 C 110 20, 210 20, 280 78 S 450 112, 540 34 C 585 18, 620 42, 646 28" stroke="#73ffcd" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="780" stroke-dashoffset="780" />
+              <path id="sn-sketch2" d="M622 18 L648 27 L632 50" stroke="#8ccfff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="80" stroke-dashoffset="80" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 6: MANIFESTO -->
+  <section class="scene" id="s-manifesto">
+    <div class="man-grid">
+      <div class="man-card" id="m-c1">
+        <div class="man-num">01 / BUILT FOR MACOS</div>
+        <div class="man-title">Native.</div>
+        <div class="man-sub">Lightweight Swift craft, Apple notarized, 120 Hz fluid motion, 0.0% idle CPU.</div>
+      </div>
+      <div class="man-card" id="m-c2">
+        <div class="man-num">02 / PRIVATE BY DESIGN</div>
+        <div class="man-title">Local-first.</div>
+        <div class="man-sub">Runs 100% on your machine. No tracking, no telemetry, no cloud lock-in.</div>
+      </div>
+      <div class="man-card" id="m-c3">
+        <div class="man-num">03 / HONEST PRICING</div>
+        <div class="man-title">No subscriptions.</div>
+        <div class="man-sub">Stop renting small utilities every month. Lifetime updates &amp; 14-day refunds.</div>
+      </div>
+    </div>
+    <div class="man-punch" id="m-punch">Pay once. Own forever.</div>
+  </section>
+
+  <!-- SCENE 7: OUTRO -->
+  <section class="scene" id="s-outro">
+    <div class="outro-lockup" id="o-lockup">
+      <span class="hewad-logo xl"><i></i><i></i></span>
+      <span class="outro-name">Hewad Studio</span>
+    </div>
+    <div class="outro-tag" id="o-tag">Try every app live in your browser before you install.</div>
+    <div class="outro-dock" id="o-dock">
+      <div class="dock-app">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#0d4b7a,#15bfff);color:#fff;">ED</div>
+        <div class="dock-txt"><div class="dock-title">EdgeDial</div><div class="dock-price">Free / $9</div></div>
+      </div>
+      <div class="dock-app">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#1d4ed8,#73ffcd);color:#07090e;">CC</div>
+        <div class="dock-txt"><div class="dock-title">CornerCraft</div><div class="dock-price">$14 once</div></div>
+      </div>
+      <div class="dock-app">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#5b21b6,#c084fc);color:#fff;">KT</div>
+        <div class="dock-txt"><div class="dock-title">KeyTapper</div><div class="dock-price">$4.99 once</div></div>
+      </div>
+      <div class="dock-app">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#0f766e,#73ffcd);color:#07090e;">SN</div>
+        <div class="dock-txt"><div class="dock-title">SolvNote</div><div class="dock-price">$12 once</div></div>
+      </div>
+      <div class="dock-app">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#1e3a8a,#8ccfff);color:#fff;">TO</div>
+        <div class="dock-txt"><div class="dock-title">Tab Overview</div><div class="dock-price">$3 once</div></div>
+      </div>
+    </div>
+    <div class="outro-cta-row" id="o-cta">
+      <div class="cta-primary">hewad-studio-apps.pages.dev</div>
+      <div class="cta-bundle">4-App Mac Bundle · $27 One-Time</div>
+    </div>
+  </section>
+
+  <div id="progress-rail"><div id="progress-fill"></div></div>
   <div id="fade"></div>
 </div>
 
 <script>
-const DURATION = 12.0;
+// Timeline locked to voiceover_master.wav (36.68s)
+const TL = {
+  total: 36.68,
+  hook:        [0.00, 4.14],
+  edgedial:    [4.14, 11.11],
+  cornercraft: [11.11, 16.91],
+  keytapper:   [16.91, 20.55],
+  solvnote:    [20.55, 26.86],
+  manifesto:   [26.86, 32.38],
+  outro:       [32.38, 36.68],
+};
+
+// Build EdgeDial HUD bars & KeyTapper EQ bars once
+const hudBarsWrap = document.getElementById("ed-hud-bars");
+const hudBars = [];
+for (let i = 0; i < 16; i++) {
+  const b = document.createElement("div");
+  b.className = "hud-bar";
+  hudBarsWrap.appendChild(b);
+  hudBars.push(b);
+}
+const eqWrap = document.getElementById("kt-eq");
+const eqBars = [];
+for (let i = 0; i < 28; i++) {
+  const b = document.createElement("div");
+  b.className = "kt-eq-bar";
+  eqWrap.appendChild(b);
+  eqBars.push(b);
+}
+
 const canvas = document.getElementById("bg");
 const ctx = canvas.getContext("2d");
-
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const invLerp = (a, b, x) => clamp((x - a) / (b - a));
 const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
 const easeOutExpo = t => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(t)));
-const easeInOutCubic = t => {
-  t = clamp(t);
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-};
+const easeInOutCubic = t => { t = clamp(t); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; };
+const easeOutBack = t => { t = clamp(t); const c1 = 1.45, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 
-// Deterministic seeded particles for smooth ambient depth
 function mulberry32(seed) {
   return function() {
     let t = (seed += 0x6D2B79F5);
@@ -488,236 +1144,352 @@ function mulberry32(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const rng = mulberry32(202607);
-const particles = Array.from({ length: 72 }, () => ({
-  x: rng() * 1920,
-  y: rng() * 1080,
-  vx: (rng() - 0.5) * 26,
-  vy: -10 - rng() * 24,
-  r: 1.2 + rng() * 2.6,
-  gold: rng() > 0.38,
-  phase: rng() * Math.PI * 2,
+const rng = mulberry32(88421);
+const motes = Array.from({ length: 64 }, () => ({
+  x: rng() * 1920, y: rng() * 1080, vx: (rng() - 0.5) * 18, vy: -8 - rng() * 18,
+  r: 1.1 + rng() * 2.2, phase: rng() * Math.PI * 2, mint: rng() > 0.72,
 }));
 
-function drawBackground(t) {
+function drawBG(t) {
   ctx.clearRect(0, 0, 1920, 1080);
 
-  // Subtle moving volumetric glows
-  const gx1 = 960 + Math.sin(t * 0.55) * 320;
-  const gy1 = 460 + Math.cos(t * 0.42) * 140;
-  const g1 = ctx.createRadialGradient(gx1, gy1, 20, gx1, gy1, 680);
-  g1.addColorStop(0, "rgba(245, 166, 35, 0.14)");
-  g1.addColorStop(0.55, "rgba(245, 166, 35, 0.03)");
-  g1.addColorStop(1, "rgba(0, 0, 0, 0)");
-  ctx.fillStyle = g1;
+  // Hewad Studio cobalt radial spotlight (#214372 -> #10244677) shifting smoothly per act
+  let cx = 960, cy = 480, r = 920;
+  let c0 = "rgba(33, 67, 114, 0.78)", c1 = "rgba(16, 36, 70, 0.36)";
+  if (t >= TL.edgedial[0] && t < TL.edgedial[1]) {
+    cx = 1280; cy = 540; c0 = "rgba(21, 130, 195, 0.42)";
+  } else if (t >= TL.cornercraft[0] && t < TL.cornercraft[1]) {
+    cx = 1120; cy = 420; c0 = "rgba(33, 88, 138, 0.48)";
+  } else if (t >= TL.keytapper[0] && t < TL.keytapper[1]) {
+    cx = 960; cy = 580; c0 = "rgba(92, 54, 156, 0.42)";
+  } else if (t >= TL.solvnote[0] && t < TL.solvnote[1]) {
+    cx = 1220; cy = 540; c0 = "rgba(20, 115, 110, 0.40)";
+  }
+  const gx = cx + Math.sin(t * 0.45) * 80;
+  const gy = cy + Math.cos(t * 0.35) * 50;
+  const grad = ctx.createRadialGradient(gx, gy, 30, gx, gy, r);
+  grad.addColorStop(0, c0);
+  grad.addColorStop(0.48, c1);
+  grad.addColorStop(1, "rgba(7, 9, 14, 0)");
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1920, 1080);
 
-  const gx2 = 960 - Math.sin(t * 0.48) * 380;
-  const gy2 = 640 - Math.cos(t * 0.35) * 160;
-  const g2 = ctx.createRadialGradient(gx2, gy2, 20, gx2, gy2, 620);
-  g2.addColorStop(0, "rgba(100, 210, 255, 0.10)");
-  g2.addColorStop(0.55, "rgba(100, 210, 255, 0.02)");
-  g2.addColorStop(1, "rgba(0, 0, 0, 0)");
-  ctx.fillStyle = g2;
-  ctx.fillRect(0, 0, 1920, 1080);
-
-  // Architectural coordinate grid (slow parallax drift)
-  const step = 80;
-  const ox = (t * 14) % step;
-  const oy = (t * 9) % step;
-  ctx.strokeStyle = "rgba(244, 241, 234, 0.042)";
+  // Ultra-subtle architectural hairline grid
+  const step = 96;
+  const ox = (t * 10) % step;
+  const oy = (t * 6) % step;
+  ctx.strokeStyle = "rgba(140, 207, 255, 0.032)";
   ctx.lineWidth = 1;
   ctx.beginPath();
-  for (let x = -step + ox; x <= 1920 + step; x += step) {
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, 1080);
-  }
-  for (let y = -step + oy; y <= 1080 + step; y += step) {
-    ctx.moveTo(0, y);
-    ctx.lineTo(1920, y);
-  }
+  for (let x = -step + ox; x <= 1920 + step; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, 1080); }
+  for (let y = -step + oy; y <= 1080 + step; y += step) { ctx.moveTo(0, y); ctx.lineTo(1920, y); }
   ctx.stroke();
 
-  // Subtle concentric cinema pulse wave on scene transitions (0.0, 2.5, 5.5, 9.0)
-  for (const beat of [0.05, 2.5, 5.5, 9.0]) {
-    const dt = t - beat;
-    if (dt >= 0 && dt < 1.1) {
-      const p = easeOutCubic(dt / 1.1);
-      ctx.save();
-      ctx.strokeStyle = `rgba(245, 185, 76, ${(1 - p) * 0.34})`;
+  // Soft transition ripples on scene cuts
+  for (const cut of [0.05, 4.14, 11.11, 16.91, 20.55, 26.86, 32.38]) {
+    const dt = t - cut;
+    if (dt >= 0 && dt < 0.95) {
+      const p = easeOutCubic(dt / 0.95);
+      ctx.strokeStyle = `rgba(140, 207, 255, ${(1 - p) * 0.25})`;
       ctx.lineWidth = 2 * (1 - p) + 0.5;
       ctx.beginPath();
-      ctx.arc(960, 540, 40 + p * 780, 0, Math.PI * 2);
+      ctx.arc(960, 540, 60 + p * 820, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
     }
   }
 
-  // Floating precision dust / light motes
-  for (const p of particles) {
-    const px = ((p.x + p.vx * t) % 1920 + 1920) % 1920;
-    const py = ((p.y + p.vy * t) % 1080 + 1080) % 1080;
-    const alpha = 0.2 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.4 + p.phase));
-    ctx.fillStyle = p.gold
-      ? `rgba(255, 200, 105, ${alpha})`
-      : `rgba(120, 215, 255, ${alpha * 0.85})`;
+  // Luminous atmospheric particles
+  for (const m of motes) {
+    const px = ((m.x + m.vx * t) % 1920 + 1920) % 1920;
+    const py = ((m.y + m.vy * t) % 1080 + 1080) % 1080;
+    const a = 0.16 + 0.3 * (0.5 + 0.5 * Math.sin(t * 2.1 + m.phase));
+    ctx.fillStyle = m.mint ? `rgba(115, 255, 205, ${a})` : `rgba(140, 207, 255, ${a})`;
     ctx.beginPath();
-    ctx.arc(px, py, p.r, 0, Math.PI * 2);
+    ctx.arc(px, py, m.r, 0, Math.PI * 2);
     ctx.fill();
   }
 }
 
-function cubicBezierPoint(p0, p1, p2, p3, t) {
-  const u = 1 - t;
-  return {
-    x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
-    y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y,
-  };
+function sceneAlpha(t, [s, e], fadeIn = 0.34, fadeOut = 0.32) {
+  const aIn = easeOutCubic(invLerp(s, s + fadeIn, t));
+  const aOut = e >= TL.total - 0.05 ? 1 : (1 - easeInOutCubic(invLerp(e - fadeOut, e, t)));
+  return aIn * aOut;
 }
 
-function formatTC(t) {
-  const secs = Math.floor(t);
-  const frames = Math.floor((t - secs) * 30);
-  return `00:${String(secs).padStart(2, "0")}:${String(frames).padStart(2, "0")}`;
-}
+const KEY_SEQ = [
+  { key: "H", t: 17.40 },
+  { key: "E", t: 17.78 },
+  { key: "W", t: 18.14 },
+  { key: "A", t: 18.50 },
+  { key: "D", t: 18.88 },
+  { key: "SPACE", t: 19.34 },
+];
 
 window.renderAt = function(t) {
-  drawBackground(t);
+  drawBG(t);
+  document.getElementById("progress-fill").style.width = `${clamp(t / TL.total) * 100}%`;
 
-  // HUD updates
-  document.getElementById("hud-tc").textContent = formatTC(t);
-  document.getElementById("rail-fill").style.width = `${clamp(t / DURATION) * 100}%`;
-  const hudAct = document.getElementById("hud-act");
-  if (t < 2.5) hudAct.textContent = "01 / IDENTITY";
-  else if (t < 5.5) hudAct.textContent = "02 / MANIFESTO";
-  else if (t < 9.0) hudAct.textContent = "03 / PILLARS";
-  else hudAct.textContent = "04 / SIGNATURE";
+  const secPill = document.getElementById("tb-section");
+  if (t < 4.14) secPill.textContent = "MACOS UTILITIES · LIVE BROWSER DEMOS";
+  else if (t < 11.11) secPill.textContent = "01 / EDGEDIAL · FORCE TOUCH DIALS";
+  else if (t < 16.91) secPill.textContent = "02 / CORNERCRAFT · 120 HZ DRAWERS";
+  else if (t < 20.55) secPill.textContent = "03 / KEYTAPPER · MECHANICAL SOUND";
+  else if (t < 26.86) secPill.textContent = "04 / SOLVNOTE · LOCAL AUTO MATH";
+  else if (t < 32.38) secPill.textContent = "WHAT HEWAD STUDIO STANDS FOR";
+  else secPill.textContent = "hewad-studio-apps.pages.dev";
 
-  // --- ACT 1: 0.0 -> 2.5s ---
-  const act1 = document.getElementById("act1");
-  const a1In = easeOutCubic(invLerp(0.0, 0.35, t));
-  const a1Out = 1 - easeInOutCubic(invLerp(2.15, 2.55, t));
-  const a1Vis = a1In * a1Out;
-  act1.style.opacity = a1Vis;
-  act1.style.transform = `scale(${1 + (1 - a1Out) * 0.06})`;
+  // --- SCENE 1: HOOK (0.00 - 4.14) ---
+  const s1 = document.getElementById("s-hook");
+  const a1 = sceneAlpha(t, TL.hook, 0.32, 0.34);
+  s1.style.opacity = a1;
+  s1.style.transform = `scale(${1 + (1 - a1) * 0.035})`;
 
-  const hor = document.getElementById("a1-horizon");
-  const hExpand = easeOutExpo(invLerp(0.0, 0.65, t));
-  const hFade = 1 - easeOutCubic(invLerp(0.5, 1.15, t));
-  hor.style.width = `${hExpand * 1500}px`;
-  hor.style.opacity = hFade;
+  const hb = easeOutCubic(invLerp(0.15, 0.65, t));
+  document.getElementById("h-badge").style.opacity = hb;
+  document.getElementById("h-badge").style.transform = `translateY(${(1 - hb) * 20}px)`;
 
-  document.getElementById("m-frame").setAttribute("stroke-dashoffset", 496 * (1 - easeOutCubic(invLerp(0.15, 0.85, t))));
-  document.getElementById("m-h1").setAttribute("stroke-dashoffset", 68 * (1 - easeOutCubic(invLerp(0.30, 0.72, t))));
-  document.getElementById("m-h2").setAttribute("stroke-dashoffset", 68 * (1 - easeOutCubic(invLerp(0.38, 0.80, t))));
-  document.getElementById("m-bar").setAttribute("stroke-dashoffset", 52 * (1 - easeOutCubic(invLerp(0.55, 0.92, t))));
+  const ht = easeOutExpo(invLerp(0.32, 1.25, t));
+  document.getElementById("h-title").style.opacity = ht;
+  document.getElementById("h-title").style.transform = `translateY(${(1 - ht) * 44}px)`;
 
-  const a1MarkP = easeOutCubic(invLerp(0.1, 0.8, t));
-  document.getElementById("a1-mark").style.transform = `scale(${0.86 + 0.14 * a1MarkP})`;
+  const hbr = easeOutBack(invLerp(2.15, 2.85, t));
+  document.getElementById("h-brand").style.opacity = clamp(invLerp(2.15, 2.55, t));
+  document.getElementById("h-brand").style.transform = `scale(${0.86 + 0.14 * hbr})`;
 
-  const a1Eye = easeOutCubic(invLerp(0.45, 0.95, t));
-  const eyeEl = document.getElementById("a1-eyebrow");
-  eyeEl.style.opacity = a1Eye;
-  eyeEl.style.transform = `translateY(${(1 - a1Eye) * 18}px)`;
+  const hch = easeOutCubic(invLerp(2.65, 3.25, t));
+  document.getElementById("h-chips").style.opacity = hch;
+  document.getElementById("h-chips").style.transform = `translateY(${(1 - hch) * 18}px)`;
 
-  const a1TitleP = easeOutExpo(invLerp(0.52, 1.25, t));
-  const titleEl = document.getElementById("a1-title");
-  titleEl.style.transform = `translateY(${(1 - a1TitleP) * 135}px)`;
-  titleEl.style.opacity = clamp(a1TitleP * 1.4);
+  // --- SCENE 2: EDGEDIAL (4.14 - 11.11) ---
+  const s2 = document.getElementById("s-edgedial");
+  const a2 = sceneAlpha(t, TL.edgedial, 0.38, 0.34);
+  s2.style.opacity = a2;
+  const lt2 = t - TL.edgedial[0];
 
-  const a1SubP = easeOutCubic(invLerp(0.95, 1.55, t));
-  const subEl = document.getElementById("a1-sub");
-  subEl.style.opacity = a1SubP;
-  subEl.style.transform = `translateY(${(1 - a1SubP) * 20}px)`;
+  const deckP = easeOutExpo(invLerp(0.0, 0.85, lt2));
+  document.getElementById("ed-deck").style.transform =
+    `perspective(1400px) rotateX(${24 - 8 * deckP}deg) rotateY(${-14 + 6 * deckP}deg) translateY(${(1 - deckP) * 40}px)`;
 
-  // --- ACT 2: 2.5 -> 5.5s ---
-  const act2 = document.getElementById("act2");
-  const a2In = easeOutCubic(invLerp(2.45, 2.9, t));
-  const a2Out = 1 - easeInOutCubic(invLerp(5.1, 5.55, t));
-  act2.style.opacity = a2In * a2Out;
-  act2.style.transform = `translateY(${(1 - a2In) * 32 - (1 - a2Out) * 28}px)`;
+  // Phase 1 (0.6-3.8s): Right Edge Volume glide | Phase 2 (3.8-5.3s): Left Brightness | Phase 3 (5.3-6.9s): Top Tabs + Bottom Backlight
+  const tpR = document.getElementById("tp-right");
+  const tpL = document.getElementById("tp-left");
+  const tpT = document.getElementById("tp-top");
+  const tpB = document.getElementById("tp-bottom");
+  const finger = document.getElementById("tp-finger");
+  const ripple = document.getElementById("tp-ripple");
+  const hudLabel = document.getElementById("ed-hud-label");
+  const hudVal = document.getElementById("ed-hud-val");
+  const hudSub = document.getElementById("ed-hud-sub");
 
-  const l1 = easeOutCubic(invLerp(2.6, 3.15, t));
-  const l2 = easeOutCubic(invLerp(3.25, 3.85, t));
-  const l3 = easeOutCubic(invLerp(3.95, 4.55, t));
+  let activeColor = "#15bfff", hudPct = 32, activeEdge = "right";
+  let fx = 622, fy = 330, fOp = 0;
 
-  const setLine = (lineId, wordId, barId, p, wordColor) => {
-    const el = document.getElementById(lineId);
-    const w = document.getElementById(wordId);
-    const b = document.getElementById(barId);
-    el.style.color = `rgba(244, 241, 234, ${0.22 + 0.78 * p})`;
-    el.style.transform = `translateX(${(1 - p) * 28}px)`;
-    w.style.color = p > 0.15 ? wordColor : "rgba(244, 241, 234, 0.35)";
-    b.style.width = `${p * 100}%`;
-  };
-  setLine("a2-l1", "a2-w1", "a2-b1", l1, "#ffd588");
-  setLine("a2-l2", "a2-w2", "a2-b2", l2, "#7ee0ff");
-  setLine("a2-l3", "a2-w3", "a2-b3", l3, "#f5a623");
+  if (lt2 < 3.6) {
+    activeEdge = "right";
+    activeColor = "#15bfff";
+    const gp = easeInOutCubic(invLerp(0.75, 3.15, lt2));
+    hudPct = Math.round(28 + gp * 56);
+    fx = 622;
+    fy = 355 - gp * 290;
+    fOp = invLerp(0.55, 0.85, lt2) * (1 - invLerp(3.3, 3.6, lt2));
+    hudLabel.textContent = "System Volume";
+    hudVal.textContent = `${hudPct}%`;
+    hudSub.textContent = "Right Edge · Haptic Ticks";
+  } else if (lt2 < 5.2) {
+    activeEdge = "left";
+    activeColor = "#ff9f43";
+    const gp = easeInOutCubic(invLerp(3.7, 4.95, lt2));
+    hudPct = Math.round(44 + gp * 48);
+    fx = 18;
+    fy = 330 - gp * 240;
+    fOp = invLerp(3.6, 3.85, lt2) * (1 - invLerp(4.95, 5.2, lt2));
+    hudLabel.textContent = "Display Brightness";
+    hudVal.textContent = `${hudPct}%`;
+    hudSub.textContent = "Left Edge · Instant HUD";
+  } else {
+    activeEdge = "top";
+    activeColor = "#a55eea";
+    const gp = easeInOutCubic(invLerp(5.3, 6.55, lt2));
+    const tabIdx = Math.min(4, 1 + Math.floor(gp * 4));
+    hudPct = tabIdx * 25;
+    fx = 90 + gp * 460;
+    fy = 18;
+    fOp = invLerp(5.2, 5.45, lt2);
+    hudLabel.textContent = "Browser Tabs";
+    hudVal.textContent = `Tab ${tabIdx}/4`;
+    hudSub.textContent = "Top Edge · Safari, Chrome, Arc";
+  }
 
-  const footP = easeOutCubic(invLerp(4.25, 4.9, t));
-  const footEl = document.getElementById("a2-foot");
-  footEl.style.opacity = footP;
-  footEl.style.transform = `translateY(${(1 - footP) * 18}px)`;
+  tpR.style.opacity = activeEdge === "right" ? 1 : 0.25;
+  tpL.style.opacity = activeEdge === "left" ? 1 : 0.25;
+  tpT.style.opacity = activeEdge === "top" ? 1 : 0.25;
+  tpB.style.opacity = lt2 > 5.8 ? 0.9 : 0.25;
 
-  // --- ACT 3: 5.5 -> 9.0s ---
-  const act3 = document.getElementById("act3");
-  const a3In = easeOutCubic(invLerp(5.45, 5.9, t));
-  const a3Out = 1 - easeInOutCubic(invLerp(8.6, 9.05, t));
-  act3.style.opacity = a3In * a3Out;
-  act3.style.transform = `scale(${1 - (1 - a3Out) * 0.05})`;
-
-  const cardStarts = [5.65, 6.25, 6.85];
-  ["c1", "c2", "c3"].forEach((id, idx) => {
-    const cp = easeOutExpo(invLerp(cardStarts[idx], cardStarts[idx] + 0.65, t));
-    const el = document.getElementById(id);
-    el.style.opacity = cp;
-    el.style.transform = `translateY(${(1 - cp) * 58}px)`;
+  ["right", "left", "top", "bottom"].forEach(k => {
+    const el = document.getElementById(`ep-${k}`);
+    const on = k === activeEdge || (k === "bottom" && lt2 > 5.8);
+    el.style.borderColor = on ? "rgba(140,207,255,0.55)" : "rgba(255,255,255,0.1)";
+    el.style.background = on ? "rgba(33,67,114,0.42)" : "rgba(255,255,255,0.04)";
   });
 
-  // Animated diagrams inside the 3 pillar cards
-  const v1p = easeOutCubic(invLerp(5.8, 7.1, t));
-  document.getElementById("v1-ring").setAttribute("stroke-dashoffset", 289 * (1 - v1p));
-  document.getElementById("v1-core").setAttribute("r", 8 + 2.5 * Math.sin(t * 5));
+  finger.style.left = `${fx}px`;
+  finger.style.top = `${fy}px`;
+  finger.style.opacity = fOp;
+  finger.style.boxShadow = `0 0 34px ${activeColor}`;
 
-  const v2p = easeOutCubic(invLerp(6.35, 8.35, t));
-  document.getElementById("v2-curve").setAttribute("stroke-dashoffset", 260 * (1 - clamp(v2p * 1.15)));
-  const pt = cubicBezierPoint({ x: 22, y: 130 }, { x: 78, y: 130 }, { x: 82, y: 28 }, { x: 188, y: 28 }, v2p);
-  document.getElementById("v2-dot").setAttribute("cx", pt.x);
-  document.getElementById("v2-dot").setAttribute("cy", pt.y);
+  // Periodic haptic pulse ripple every 0.35s while gliding
+  const tickPhase = (lt2 % 0.35) / 0.35;
+  ripple.style.left = `${fx}px`;
+  ripple.style.top = `${fy}px`;
+  ripple.style.borderColor = activeColor;
+  ripple.style.opacity = fOp * (1 - tickPhase) * 0.75;
+  ripple.style.transform = `translate(-50%, -50%) scale(${0.25 + tickPhase * 1.15})`;
 
-  const ang = (t - 5.5) * 2.4;
-  document.getElementById("v3-e1").setAttribute("transform", `rotate(${-24 + ang * 18} 90 90)`);
-  document.getElementById("v3-e2").setAttribute("transform", `rotate(${36 - ang * 14} 90 90)`);
-  document.getElementById("v3-sat").setAttribute("cx", 90 + Math.cos(ang * 1.5) * 64);
-  document.getElementById("v3-sat").setAttribute("cy", 90 + Math.sin(ang * 1.5) * 28);
+  hudVal.style.color = activeColor;
+  const filled = Math.round((hudPct / 100) * 16);
+  hudBars.forEach((b, i) => {
+    if (i < filled) {
+      b.style.background = activeColor;
+      b.style.boxShadow = `0 0 12px ${activeColor}`;
+    } else {
+      b.style.background = "rgba(255,255,255,0.14)";
+      b.style.boxShadow = "none";
+    }
+  });
 
-  // --- ACT 4: 9.0 -> 12.0s ---
-  const act4 = document.getElementById("act4");
-  const a4In = easeOutExpo(invLerp(8.95, 9.75, t));
-  act4.style.opacity = a4In;
-  act4.style.transform = `scale(${0.92 + 0.08 * a4In})`;
+  // --- SCENE 3: CORNERCRAFT (11.11 - 16.91) ---
+  const s3 = document.getElementById("s-cornercraft");
+  const a3 = sceneAlpha(t, TL.cornercraft, 0.35, 0.34);
+  s3.style.opacity = a3;
+  const lt3 = t - TL.cornercraft[0];
 
-  const breath = 1 + 0.05 * Math.sin((t - 9.0) * 2.6);
-  document.getElementById("a4-halo").style.transform = `scale(${breath})`;
+  // Cursor moves from center-left to top-right corner, hovers, then drifts away
+  let cx3 = 720, cy3 = 380;
+  if (lt3 < 1.25) {
+    const p = easeInOutCubic(invLerp(0.25, 1.25, lt3));
+    cx3 = 720 + p * 795;
+    cy3 = 380 - p * 315;
+  } else if (lt3 < 4.1) {
+    const p = easeInOutCubic(invLerp(1.8, 3.0, lt3));
+    cx3 = 1515 - p * 230;
+    cy3 = 65 + p * 185;
+  } else {
+    const p = easeInOutCubic(invLerp(4.1, 4.9, lt3));
+    cx3 = 1285 - p * 540;
+    cy3 = 250 + p * 120;
+  }
+  const curEl = document.getElementById("cc-cursor");
+  curEl.style.left = `${cx3}px`;
+  curEl.style.top = `${cy3}px`;
 
-  const ruleP = easeOutExpo(invLerp(9.2, 9.95, t));
-  document.getElementById("a4-rule").style.width = `${ruleP * 320}px`;
+  const hotOp = invLerp(1.05, 1.28, lt3) * (1 - invLerp(1.9, 2.3, lt3));
+  document.getElementById("cc-hotspot").style.opacity = hotOp;
 
-  const tagP = easeOutCubic(invLerp(9.45, 10.15, t));
-  const tagEl = document.getElementById("a4-tag");
-  tagEl.style.opacity = tagP;
-  tagEl.style.transform = `translateY(${(1 - tagP) * 20}px)`;
+  const drawerIn = easeOutBack(invLerp(1.22, 1.78, lt3));
+  const drawerOut = easeInOutCubic(invLerp(4.35, 4.95, lt3));
+  const drawerX = (1 - drawerIn) * 540 + drawerOut * 540;
+  document.getElementById("cc-drawer").style.transform = `translateX(${drawerX}px)`;
+  document.getElementById("cc-pin-pill").textContent = (lt3 > 2.6 && lt3 < 4.35) ? "Pinned · 120 Hz" : "0.06s · 120 Hz";
 
-  const metaP = easeOutCubic(invLerp(9.85, 10.45, t));
-  document.getElementById("a4-meta").style.opacity = metaP;
+  // --- SCENE 4: KEYTAPPER (16.91 - 20.55) ---
+  const s4 = document.getElementById("s-keytapper");
+  const a4 = sceneAlpha(t, TL.keytapper, 0.30, 0.30);
+  s4.style.opacity = a4;
 
-  // Bookend fades (0.0-0.18s in, 11.35-12.0s out)
-  const fadeIn = 1 - easeOutCubic(invLerp(0.0, 0.18, t));
-  const fadeOut = easeInOutCubic(invLerp(11.35, 12.0, t));
+  ["Q","W","E","R","T","Y","U","I","A","S","D","F","G","H","J","K","SPACE"].forEach(k => {
+    document.getElementById(`k-${k}`).classList.remove("pressed");
+  });
+  let hitEnergy = 0;
+  for (const ev of KEY_SEQ) {
+    const dt = t - ev.t;
+    if (dt >= 0 && dt < 0.24) {
+      document.getElementById(`k-${ev.key}`).classList.add("pressed");
+      hitEnergy = Math.max(hitEnergy, 1 - dt / 0.24);
+    }
+  }
+  eqBars.forEach((b, i) => {
+    const dist = Math.abs(i - 13.5) / 14;
+    const wave = 0.5 + 0.5 * Math.sin(t * 14 + i * 0.65);
+    const h = 10 + (1 - dist * 0.72) * (14 * wave + hitEnergy * 68);
+    b.style.height = `${h}px`;
+  });
+
+  // --- SCENE 5: SOLVNOTE (20.55 - 26.86) ---
+  const s5 = document.getElementById("s-solvnote");
+  const a5 = sceneAlpha(t, TL.solvnote, 0.35, 0.35);
+  s5.style.opacity = a5;
+  const lt5 = t - TL.solvnote[0];
+
+  const str1 = "12 mo × $15/mo SaaS";
+  const str2 = "Hewad 4-App Bundle";
+  const n1 = Math.floor(invLerp(0.45, 1.85, lt5) * str1.length);
+  const n2 = Math.floor(invLerp(2.15, 3.25, lt5) * str2.length);
+  document.getElementById("sn-expr1").textContent = str1.slice(0, n1);
+  document.getElementById("sn-expr2").textContent = str2.slice(0, n2);
+
+  const ans1 = easeOutBack(invLerp(1.85, 2.25, lt5));
+  document.getElementById("sn-ans1").style.opacity = clamp(ans1);
+  document.getElementById("sn-ans1").style.transform = `scale(${0.8 + 0.2 * ans1})`;
+
+  const ans2 = easeOutBack(invLerp(3.25, 3.65, lt5));
+  document.getElementById("sn-ans2").style.opacity = clamp(ans2);
+  document.getElementById("sn-ans2").style.transform = `scale(${0.8 + 0.2 * ans2})`;
+
+  const c1 = easeOutCubic(invLerp(3.75, 4.15, lt5));
+  document.getElementById("sn-chk1").style.opacity = c1;
+  document.getElementById("sn-chk1").style.transform = `translateX(${(1 - c1) * 18}px)`;
+
+  const c2 = easeOutCubic(invLerp(4.15, 4.55, lt5));
+  document.getElementById("sn-chk2").style.opacity = c2;
+  document.getElementById("sn-chk2").style.transform = `translateX(${(1 - c2) * 18}px)`;
+
+  document.getElementById("sn-sketch1").setAttribute("stroke-dashoffset", 780 * (1 - easeOutCubic(invLerp(4.4, 5.65, lt5))));
+  document.getElementById("sn-sketch2").setAttribute("stroke-dashoffset", 80 * (1 - easeOutCubic(invLerp(5.45, 5.85, lt5))));
+
+  // --- SCENE 6: MANIFESTO (26.86 - 32.38) ---
+  const s6 = document.getElementById("s-manifesto");
+  const a6 = sceneAlpha(t, TL.manifesto, 0.32, 0.34);
+  s6.style.opacity = a6;
+  const lt6 = t - TL.manifesto[0];
+
+  [0.12, 1.15, 2.25].forEach((st, idx) => {
+    const p = easeOutExpo(invLerp(st, st + 0.65, lt6));
+    const card = document.getElementById(`m-c${idx + 1}`);
+    card.style.opacity = p;
+    card.style.transform = `translateY(${(1 - p) * 48}px)`;
+  });
+  const mp = easeOutExpo(invLerp(3.45, 4.15, lt6));
+  const punchEl = document.getElementById("m-punch");
+  punchEl.style.opacity = mp;
+  punchEl.style.transform = `scale(${0.92 + 0.08 * mp})`;
+
+  // --- SCENE 7: OUTRO (32.38 - 36.68) ---
+  const s7 = document.getElementById("s-outro");
+  const a7 = sceneAlpha(t, TL.outro, 0.42, 0.01);
+  s7.style.opacity = a7;
+  const lt7 = t - TL.outro[0];
+
+  const ol = easeOutExpo(invLerp(0.05, 0.85, lt7));
+  document.getElementById("o-lockup").style.transform = `scale(${0.9 + 0.1 * ol})`;
+
+  const ot = easeOutCubic(invLerp(0.35, 1.0, lt7));
+  document.getElementById("o-tag").style.opacity = ot;
+  document.getElementById("o-tag").style.transform = `translateY(${(1 - ot) * 16}px)`;
+
+  const od = easeOutExpo(invLerp(0.55, 1.25, lt7));
+  document.getElementById("o-dock").style.opacity = od;
+  document.getElementById("o-dock").style.transform = `translateY(${(1 - od) * 24}px)`;
+
+  const oc = easeOutBack(invLerp(0.95, 1.65, lt7));
+  document.getElementById("o-cta").style.opacity = clamp(invLerp(0.95, 1.35, lt7));
+  document.getElementById("o-cta").style.transform = `scale(${0.9 + 0.1 * oc})`;
+
+  // Bookend fades
+  const fadeIn = 1 - easeOutCubic(invLerp(0.0, 0.22, t));
+  const fadeOut = easeInOutCubic(invLerp(TL.total - 0.65, TL.total, t));
   document.getElementById("fade").style.opacity = Math.max(fadeIn, fadeOut);
 };
 
-// Initial frame
 window.renderAt(0);
 </script>
 </body>
