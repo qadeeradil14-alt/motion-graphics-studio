@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Hewad Studio — Brand Motion Piece</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #07080c;
+    color: #f4f1ea;
+    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 42%, #131724 0%, #090b12 58%, #050609 100%);
+  }
+  canvas#bg {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+  }
+
+  /* Subtle cinematic letterbox frame & corner reticles */
+  .hud {
+    position: absolute;
+    inset: 44px 64px;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .hud-top, .hud-bottom {
+    position: absolute;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 16px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(244, 241, 234, 0.48);
+  }
+  .hud-top { top: 0; }
+  .hud-bottom { bottom: 0; }
+  .hud-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a623;
+    margin-right: 12px;
+    box-shadow: 0 0 12px rgba(245, 166, 35, 0.9);
+    vertical-align: middle;
+  }
+  .corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: rgba(245, 166, 35, 0.42);
+    border-style: solid;
+  }
+  .c-tl { top: 28px; left: 42px; border-width: 1.5px 0 0 1.5px; }
+  .c-tr { top: 28px; right: 42px; border-width: 1.5px 1.5px 0 0; }
+  .c-bl { bottom: 28px; left: 42px; border-width: 0 0 1.5px 1.5px; }
+  .c-br { bottom: 28px; right: 42px; border-width: 0 1.5px 1.5px 0; }
+
+  /* Progress rail along bottom */
+  .rail-wrap {
+    position: absolute;
+    left: 64px;
+    right: 64px;
+    bottom: 84px;
+    height: 2px;
+    background: rgba(244, 241, 234, 0.1);
+    z-index: 18;
+  }
+  .rail-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f5a623, #ffd480);
+    box-shadow: 0 0 14px rgba(245, 166, 35, 0.8);
+  }
+
+  /* Scene layers */
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ACT 1: Ignition & Brand Reveal */
+  #act1 .horizon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    height: 2px;
+    width: 0px;
+    background: linear-gradient(90deg, transparent, #ffd27d 25%, #ffffff 50%, #ffd27d 75%, transparent);
+    box-shadow: 0 0 36px 4px rgba(245, 166, 35, 0.65);
+  }
+  #act1 .monogram-wrap {
+    margin-bottom: 34px;
+  }
+  .eyebrow {
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 18px;
+    letter-spacing: 0.36em;
+    color: #f5b94c;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+  .title-mask {
+    overflow: hidden;
+    padding: 8px 24px;
+  }
+  .brand-title {
+    font-size: 122px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
+    line-height: 1.05;
+    color: #f7f4ee;
+    text-shadow: 0 12px 48px rgba(0, 0, 0, 0.65);
+  }
+  .brand-sub {
+    margin-top: 24px;
+    font-size: 26px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(244, 241, 234, 0.68);
+    font-weight: 400;
+  }
+
+  /* ACT 2: Manifesto */
+  #act2 {
+    align-items: flex-start;
+    padding: 0 180px;
+  }
+  .act-kicker {
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 18px;
+    letter-spacing: 0.32em;
+    color: #f5a623;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .kicker-line {
+    display: inline-block;
+    width: 64px;
+    height: 1.5px;
+    background: #f5a623;
+  }
+  .manifesto-line {
+    font-size: 92px;
+    line-height: 1.18;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: rgba(244, 241, 234, 0.28);
+    margin-bottom: 12px;
+  }
+  .manifesto-line .em {
+    font-family: "Liberation Serif", "DejaVu Serif", serif;
+    font-style: italic;
+    font-weight: 400;
+    position: relative;
+    display: inline-block;
+    padding-right: 8px;
+  }
+  .em-bar {
+    position: absolute;
+    left: 0;
+    bottom: 4px;
+    height: 4px;
+    width: 0%;
+    background: linear-gradient(90deg, #f5a623, #64d2ff);
+    border-radius: 2px;
+  }
+  .manifesto-foot {
+    margin-top: 44px;
+    font-size: 28px;
+    color: rgba(244, 241, 234, 0.68);
+    max-width: 980px;
+    line-height: 1.5;
+  }
+
+  /* ACT 3: Three Pillars */
+  #act3 {
+    padding: 0 110px;
+  }
+  .pillars-head {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 52px;
+  }
+  .pillars-title {
+    font-size: 60px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .pillars-title span {
+    font-family: "Liberation Serif", "DejaVu Serif", serif;
+    font-style: italic;
+    font-weight: 400;
+    color: #f5b94c;
+  }
+  .pillars-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 36px;
+  }
+  .card {
+    position: relative;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.018) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    padding: 44px 40px 46px;
+    height: 520px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(245, 166, 35, 0.85), transparent);
+  }
+  .card-num {
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 16px;
+    letter-spacing: 0.28em;
+    color: #f5b94c;
+  }
+  .card-viz {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-name {
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+    color: #f7f4ee;
+  }
+  .card-desc {
+    font-size: 22px;
+    line-height: 1.48;
+    color: rgba(244, 241, 234, 0.72);
+  }
+
+  /* ACT 4: Signature Lockup */
+  #act4 .halo {
+    position: absolute;
+    width: 680px;
+    height: 680px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245, 166, 35, 0.22) 0%, rgba(100, 210, 255, 0.08) 42%, transparent 72%);
+    filter: blur(18px);
+  }
+  #act4 .lockup-mark {
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 2;
+  }
+  #act4 .lockup-title {
+    font-size: 112px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+    color: #f7f4ee;
+    position: relative;
+    z-index: 2;
+  }
+  #act4 .lockup-rule {
+    width: 240px;
+    height: 2px;
+    margin: 30px auto;
+    background: linear-gradient(90deg, transparent, #f5a623, transparent);
+    position: relative;
+    z-index: 2;
+  }
+  #act4 .lockup-tag {
+    font-family: "Liberation Serif", "DejaVu Serif", serif;
+    font-style: italic;
+    font-size: 44px;
+    letter-spacing: 0.04em;
+    color: #ffd588;
+    position: relative;
+    z-index: 2;
+  }
+  #act4 .lockup-meta {
+    margin-top: 34px;
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 18px;
+    letter-spacing: 0.34em;
+    color: rgba(244, 241, 234, 0.52);
+    text-transform: uppercase;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Global fade overlay for crisp bookends */
+  #fade {
+    position: absolute;
+    inset: 0;
+    background: #040508;
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg" width="1920" height="1080"></canvas>
+
+  <div class="corner c-tl"></div>
+  <div class="corner c-tr"></div>
+  <div class="corner c-bl"></div>
+  <div class="corner c-br"></div>
+
+  <div class="hud">
+    <div class="hud-top">
+      <div><span class="hud-dot"></span>HEWAD STUDIO</div>
+      <div id="hud-act">01 / IDENTITY</div>
+    </div>
+    <div class="hud-bottom">
+      <div>MOTION • 3D • CODE</div>
+      <div id="hud-tc">00:00:00</div>
+    </div>
+  </div>
+
+  <div class="rail-wrap"><div class="rail-fill" id="rail-fill"></div></div>
+
+  <!-- ACT 1: 0.0s - 2.5s -->
+  <section class="scene" id="act1">
+    <div class="horizon" id="a1-horizon"></div>
+    <div class="monogram-wrap" id="a1-mark">
+      <svg width="144" height="144" viewBox="0 0 144 144" fill="none">
+        <rect id="m-frame" x="10" y="10" width="124" height="124" rx="26" stroke="#f5a623" stroke-width="2.5" stroke-dasharray="496" stroke-dashoffset="496" />
+        <path id="m-h1" d="M46 38 V106" stroke="#f7f4ee" stroke-width="9" stroke-linecap="round" stroke-dasharray="68" stroke-dashoffset="68" />
+        <path id="m-h2" d="M98 38 V106" stroke="#f7f4ee" stroke-width="9" stroke-linecap="round" stroke-dasharray="68" stroke-dashoffset="68" />
+        <path id="m-bar" d="M46 72 H98" stroke="#f5a623" stroke-width="9" stroke-linecap="round" stroke-dasharray="52" stroke-dashoffset="52" />
+      </svg>
+    </div>
+    <div class="eyebrow" id="a1-eyebrow">DESIGN &amp; MOTION ENGINEERING</div>
+    <div class="title-mask"><div class="brand-title" id="a1-title">HEWAD STUDIO</div></div>
+    <div class="brand-sub" id="a1-sub">CRAFTING VISUAL STORIES IN CODE</div>
+  </section>
+
+  <!-- ACT 2: 2.5s - 5.5s -->
+  <section class="scene" id="act2">
+    <div class="act-kicker" id="a2-kicker"><span class="kicker-line"></span>WHAT WE STAND FOR</div>
+    <div class="manifesto-line" id="a2-l1">Built on <span class="em" id="a2-w1">craft<span class="em-bar" id="a2-b1"></span></span>,</div>
+    <div class="manifesto-line" id="a2-l2">driven by <span class="em" id="a2-w2">code<span class="em-bar" id="a2-b2"></span></span>,</div>
+    <div class="manifesto-line" id="a2-l3">designed to <span class="em" id="a2-w3">move<span class="em-bar" id="a2-b3"></span></span>.</div>
+    <div class="manifesto-foot" id="a2-foot">
+      We unite cinema-grade visual direction with programmable 2D, 3D, and audio-reactive engines—turning bold ideas into living motion.
+    </div>
+  </section>
+
+  <!-- ACT 3: 5.5s - 9.0s -->
+  <section class="scene" id="act3">
+    <div class="pillars-head" id="a3-head">
+      <div>
+        <div class="act-kicker" style="margin-bottom:14px;"><span class="kicker-line"></span>CORE PRINCIPLES</div>
+        <div class="pillars-title">Three pillars of <span>Hewad Studio</span></div>
+      </div>
+    </div>
+    <div class="pillars-grid">
+      <div class="card" id="c1">
+        <div class="card-num">01 / CLARITY</div>
+        <div class="card-viz">
+          <svg width="180" height="180" viewBox="0 0 180 180" fill="none">
+            <circle cx="90" cy="90" r="72" stroke="rgba(244,241,234,0.18)" stroke-width="1.5" />
+            <circle id="v1-ring" cx="90" cy="90" r="46" stroke="#f5a623" stroke-width="2.5" stroke-dasharray="289" stroke-dashoffset="289" />
+            <line x1="90" y1="8" x2="90" y2="172" stroke="rgba(244,241,234,0.16)" stroke-width="1" />
+            <line x1="8" y1="90" x2="172" y2="90" stroke="rgba(244,241,234,0.16)" stroke-width="1" />
+            <circle id="v1-core" cx="90" cy="90" r="9" fill="#ffd588" />
+          </svg>
+        </div>
+        <div>
+          <div class="card-name">CLARITY</div>
+          <div class="card-desc">Every frame earns its place. Zero noise—pure visual focus and rhythm.</div>
+        </div>
+      </div>
+
+      <div class="card" id="c2">
+        <div class="card-num">02 / CRAFT</div>
+        <div class="card-viz">
+          <svg width="210" height="160" viewBox="0 0 210 160" fill="none">
+            <path d="M18 134 H192" stroke="rgba(244,241,234,0.15)" stroke-width="1.5" />
+            <path d="M18 134 V24" stroke="rgba(244,241,234,0.15)" stroke-width="1.5" />
+            <path id="v2-curve" d="M22 130 C 78 130, 82 28, 188 28" stroke="#64d2ff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="260" stroke-dashoffset="260" />
+            <circle id="v2-dot" cx="22" cy="130" r="8" fill="#f5a623" />
+          </svg>
+        </div>
+        <div>
+          <div class="card-name">CRAFT</div>
+          <div class="card-desc">Editorial typography, intentional easing, and pixel-level polish built in code.</div>
+        </div>
+      </div>
+
+      <div class="card" id="c3">
+        <div class="card-num">03 / MOMENTUM</div>
+        <div class="card-viz">
+          <svg width="180" height="180" viewBox="0 0 180 180" fill="none">
+            <ellipse id="v3-e1" cx="90" cy="90" rx="70" ry="26" stroke="#f5a623" stroke-width="2" transform="rotate(-24 90 90)" />
+            <ellipse id="v3-e2" cx="90" cy="90" rx="70" ry="26" stroke="#64d2ff" stroke-width="2" transform="rotate(36 90 90)" />
+            <circle id="v3-sat" cx="160" cy="90" r="7" fill="#ffffff" />
+            <circle cx="90" cy="90" r="12" fill="rgba(245,166,35,0.28)" stroke="#f5a623" stroke-width="2" />
+          </svg>
+        </div>
+        <div>
+          <div class="card-name">MOMENTUM</div>
+          <div class="card-desc">Audio-synced pacing and kinetic storytelling that make ideas feel alive.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 4: 9.0s - 12.0s -->
+  <section class="scene" id="act4">
+    <div class="halo" id="a4-halo"></div>
+    <div class="lockup-mark" id="a4-mark">
+      <svg width="126" height="126" viewBox="0 0 144 144" fill="none">
+        <rect x="10" y="10" width="124" height="124" rx="26" stroke="#f5a623" stroke-width="2.5" />
+        <path d="M46 38 V106" stroke="#f7f4ee" stroke-width="9" stroke-linecap="round" />
+        <path d="M98 38 V106" stroke="#f7f4ee" stroke-width="9" stroke-linecap="round" />
+        <path d="M46 72 H98" stroke="#f5a623" stroke-width="9" stroke-linecap="round" />
+      </svg>
+    </div>
+    <div class="lockup-title" id="a4-title">HEWAD STUDIO</div>
+    <div class="lockup-rule" id="a4-rule"></div>
+    <div class="lockup-tag" id="a4-tag">Where craft meets motion.</div>
+    <div class="lockup-meta" id="a4-meta">HEWAD STUDIO  •  BUILT TO MOVE</div>
+  </section>
+
+  <div id="fade"></div>
+</div>
+
+<script>
+const DURATION = 12.0;
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const invLerp = (a, b, x) => clamp((x - a) / (b - a));
+const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeOutExpo = t => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(t)));
+const easeInOutCubic = t => {
+  t = clamp(t);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
+
+// Deterministic seeded particles for smooth ambient depth
+function mulberry32(seed) {
+  return function() {
+    let t = (seed += 0x6D2B79F5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rng = mulberry32(202607);
+const particles = Array.from({ length: 72 }, () => ({
+  x: rng() * 1920,
+  y: rng() * 1080,
+  vx: (rng() - 0.5) * 26,
+  vy: -10 - rng() * 24,
+  r: 1.2 + rng() * 2.6,
+  gold: rng() > 0.38,
+  phase: rng() * Math.PI * 2,
+}));
+
+function drawBackground(t) {
+  ctx.clearRect(0, 0, 1920, 1080);
+
+  // Subtle moving volumetric glows
+  const gx1 = 960 + Math.sin(t * 0.55) * 320;
+  const gy1 = 460 + Math.cos(t * 0.42) * 140;
+  const g1 = ctx.createRadialGradient(gx1, gy1, 20, gx1, gy1, 680);
+  g1.addColorStop(0, "rgba(245, 166, 35, 0.14)");
+  g1.addColorStop(0.55, "rgba(245, 166, 35, 0.03)");
+  g1.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = g1;
+  ctx.fillRect(0, 0, 1920, 1080);
+
+  const gx2 = 960 - Math.sin(t * 0.48) * 380;
+  const gy2 = 640 - Math.cos(t * 0.35) * 160;
+  const g2 = ctx.createRadialGradient(gx2, gy2, 20, gx2, gy2, 620);
+  g2.addColorStop(0, "rgba(100, 210, 255, 0.10)");
+  g2.addColorStop(0.55, "rgba(100, 210, 255, 0.02)");
+  g2.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, 1920, 1080);
+
+  // Architectural coordinate grid (slow parallax drift)
+  const step = 80;
+  const ox = (t * 14) % step;
+  const oy = (t * 9) % step;
+  ctx.strokeStyle = "rgba(244, 241, 234, 0.042)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = -step + ox; x <= 1920 + step; x += step) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 1080);
+  }
+  for (let y = -step + oy; y <= 1080 + step; y += step) {
+    ctx.moveTo(0, y);
+    ctx.lineTo(1920, y);
+  }
+  ctx.stroke();
+
+  // Subtle concentric cinema pulse wave on scene transitions (0.0, 2.5, 5.5, 9.0)
+  for (const beat of [0.05, 2.5, 5.5, 9.0]) {
+    const dt = t - beat;
+    if (dt >= 0 && dt < 1.1) {
+      const p = easeOutCubic(dt / 1.1);
+      ctx.save();
+      ctx.strokeStyle = `rgba(245, 185, 76, ${(1 - p) * 0.34})`;
+      ctx.lineWidth = 2 * (1 - p) + 0.5;
+      ctx.beginPath();
+      ctx.arc(960, 540, 40 + p * 780, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Floating precision dust / light motes
+  for (const p of particles) {
+    const px = ((p.x + p.vx * t) % 1920 + 1920) % 1920;
+    const py = ((p.y + p.vy * t) % 1080 + 1080) % 1080;
+    const alpha = 0.2 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.4 + p.phase));
+    ctx.fillStyle = p.gold
+      ? `rgba(255, 200, 105, ${alpha})`
+      : `rgba(120, 215, 255, ${alpha * 0.85})`;
+    ctx.beginPath();
+    ctx.arc(px, py, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function cubicBezierPoint(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  return {
+    x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
+    y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y,
+  };
+}
+
+function formatTC(t) {
+  const secs = Math.floor(t);
+  const frames = Math.floor((t - secs) * 30);
+  return `00:${String(secs).padStart(2, "0")}:${String(frames).padStart(2, "0")}`;
+}
+
+window.renderAt = function(t) {
+  drawBackground(t);
+
+  // HUD updates
+  document.getElementById("hud-tc").textContent = formatTC(t);
+  document.getElementById("rail-fill").style.width = `${clamp(t / DURATION) * 100}%`;
+  const hudAct = document.getElementById("hud-act");
+  if (t < 2.5) hudAct.textContent = "01 / IDENTITY";
+  else if (t < 5.5) hudAct.textContent = "02 / MANIFESTO";
+  else if (t < 9.0) hudAct.textContent = "03 / PILLARS";
+  else hudAct.textContent = "04 / SIGNATURE";
+
+  // --- ACT 1: 0.0 -> 2.5s ---
+  const act1 = document.getElementById("act1");
+  const a1In = easeOutCubic(invLerp(0.0, 0.35, t));
+  const a1Out = 1 - easeInOutCubic(invLerp(2.15, 2.55, t));
+  const a1Vis = a1In * a1Out;
+  act1.style.opacity = a1Vis;
+  act1.style.transform = `scale(${1 + (1 - a1Out) * 0.06})`;
+
+  const hor = document.getElementById("a1-horizon");
+  const hExpand = easeOutExpo(invLerp(0.0, 0.65, t));
+  const hFade = 1 - easeOutCubic(invLerp(0.5, 1.15, t));
+  hor.style.width = `${hExpand * 1500}px`;
+  hor.style.opacity = hFade;
+
+  document.getElementById("m-frame").setAttribute("stroke-dashoffset", 496 * (1 - easeOutCubic(invLerp(0.15, 0.85, t))));
+  document.getElementById("m-h1").setAttribute("stroke-dashoffset", 68 * (1 - easeOutCubic(invLerp(0.30, 0.72, t))));
+  document.getElementById("m-h2").setAttribute("stroke-dashoffset", 68 * (1 - easeOutCubic(invLerp(0.38, 0.80, t))));
+  document.getElementById("m-bar").setAttribute("stroke-dashoffset", 52 * (1 - easeOutCubic(invLerp(0.55, 0.92, t))));
+
+  const a1MarkP = easeOutCubic(invLerp(0.1, 0.8, t));
+  document.getElementById("a1-mark").style.transform = `scale(${0.86 + 0.14 * a1MarkP})`;
+
+  const a1Eye = easeOutCubic(invLerp(0.45, 0.95, t));
+  const eyeEl = document.getElementById("a1-eyebrow");
+  eyeEl.style.opacity = a1Eye;
+  eyeEl.style.transform = `translateY(${(1 - a1Eye) * 18}px)`;
+
+  const a1TitleP = easeOutExpo(invLerp(0.52, 1.25, t));
+  const titleEl = document.getElementById("a1-title");
+  titleEl.style.transform = `translateY(${(1 - a1TitleP) * 135}px)`;
+  titleEl.style.opacity = clamp(a1TitleP * 1.4);
+
+  const a1SubP = easeOutCubic(invLerp(0.95, 1.55, t));
+  const subEl = document.getElementById("a1-sub");
+  subEl.style.opacity = a1SubP;
+  subEl.style.transform = `translateY(${(1 - a1SubP) * 20}px)`;
+
+  // --- ACT 2: 2.5 -> 5.5s ---
+  const act2 = document.getElementById("act2");
+  const a2In = easeOutCubic(invLerp(2.45, 2.9, t));
+  const a2Out = 1 - easeInOutCubic(invLerp(5.1, 5.55, t));
+  act2.style.opacity = a2In * a2Out;
+  act2.style.transform = `translateY(${(1 - a2In) * 32 - (1 - a2Out) * 28}px)`;
+
+  const l1 = easeOutCubic(invLerp(2.6, 3.15, t));
+  const l2 = easeOutCubic(invLerp(3.25, 3.85, t));
+  const l3 = easeOutCubic(invLerp(3.95, 4.55, t));
+
+  const setLine = (lineId, wordId, barId, p, wordColor) => {
+    const el = document.getElementById(lineId);
+    const w = document.getElementById(wordId);
+    const b = document.getElementById(barId);
+    el.style.color = `rgba(244, 241, 234, ${0.22 + 0.78 * p})`;
+    el.style.transform = `translateX(${(1 - p) * 28}px)`;
+    w.style.color = p > 0.15 ? wordColor : "rgba(244, 241, 234, 0.35)";
+    b.style.width = `${p * 100}%`;
+  };
+  setLine("a2-l1", "a2-w1", "a2-b1", l1, "#ffd588");
+  setLine("a2-l2", "a2-w2", "a2-b2", l2, "#7ee0ff");
+  setLine("a2-l3", "a2-w3", "a2-b3", l3, "#f5a623");
+
+  const footP = easeOutCubic(invLerp(4.25, 4.9, t));
+  const footEl = document.getElementById("a2-foot");
+  footEl.style.opacity = footP;
+  footEl.style.transform = `translateY(${(1 - footP) * 18}px)`;
+
+  // --- ACT 3: 5.5 -> 9.0s ---
+  const act3 = document.getElementById("act3");
+  const a3In = easeOutCubic(invLerp(5.45, 5.9, t));
+  const a3Out = 1 - easeInOutCubic(invLerp(8.6, 9.05, t));
+  act3.style.opacity = a3In * a3Out;
+  act3.style.transform = `scale(${1 - (1 - a3Out) * 0.05})`;
+
+  const cardStarts = [5.65, 6.25, 6.85];
+  ["c1", "c2", "c3"].forEach((id, idx) => {
+    const cp = easeOutExpo(invLerp(cardStarts[idx], cardStarts[idx] + 0.65, t));
+    const el = document.getElementById(id);
+    el.style.opacity = cp;
+    el.style.transform = `translateY(${(1 - cp) * 58}px)`;
+  });
+
+  // Animated diagrams inside the 3 pillar cards
+  const v1p = easeOutCubic(invLerp(5.8, 7.1, t));
+  document.getElementById("v1-ring").setAttribute("stroke-dashoffset", 289 * (1 - v1p));
+  document.getElementById("v1-core").setAttribute("r", 8 + 2.5 * Math.sin(t * 5));
+
+  const v2p = easeOutCubic(invLerp(6.35, 8.35, t));
+  document.getElementById("v2-curve").setAttribute("stroke-dashoffset", 260 * (1 - clamp(v2p * 1.15)));
+  const pt = cubicBezierPoint({ x: 22, y: 130 }, { x: 78, y: 130 }, { x: 82, y: 28 }, { x: 188, y: 28 }, v2p);
+  document.getElementById("v2-dot").setAttribute("cx", pt.x);
+  document.getElementById("v2-dot").setAttribute("cy", pt.y);
+
+  const ang = (t - 5.5) * 2.4;
+  document.getElementById("v3-e1").setAttribute("transform", `rotate(${-24 + ang * 18} 90 90)`);
+  document.getElementById("v3-e2").setAttribute("transform", `rotate(${36 - ang * 14} 90 90)`);
+  document.getElementById("v3-sat").setAttribute("cx", 90 + Math.cos(ang * 1.5) * 64);
+  document.getElementById("v3-sat").setAttribute("cy", 90 + Math.sin(ang * 1.5) * 28);
+
+  // --- ACT 4: 9.0 -> 12.0s ---
+  const act4 = document.getElementById("act4");
+  const a4In = easeOutExpo(invLerp(8.95, 9.75, t));
+  act4.style.opacity = a4In;
+  act4.style.transform = `scale(${0.92 + 0.08 * a4In})`;
+
+  const breath = 1 + 0.05 * Math.sin((t - 9.0) * 2.6);
+  document.getElementById("a4-halo").style.transform = `scale(${breath})`;
+
+  const ruleP = easeOutExpo(invLerp(9.2, 9.95, t));
+  document.getElementById("a4-rule").style.width = `${ruleP * 320}px`;
+
+  const tagP = easeOutCubic(invLerp(9.45, 10.15, t));
+  const tagEl = document.getElementById("a4-tag");
+  tagEl.style.opacity = tagP;
+  tagEl.style.transform = `translateY(${(1 - tagP) * 20}px)`;
+
+  const metaP = easeOutCubic(invLerp(9.85, 10.45, t));
+  document.getElementById("a4-meta").style.opacity = metaP;
+
+  // Bookend fades (0.0-0.18s in, 11.35-12.0s out)
+  const fadeIn = 1 - easeOutCubic(invLerp(0.0, 0.18, t));
+  const fadeOut = easeInOutCubic(invLerp(11.35, 12.0, t));
+  document.getElementById("fade").style.opacity = Math.max(fadeIn, fadeOut);
+};
+
+// Initial frame
+window.renderAt(0);
+</script>
+</body>
+</html>
