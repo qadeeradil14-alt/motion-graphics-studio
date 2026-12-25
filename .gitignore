@@ -1,0 +1,16 @@
+# Upstream repos are cloned/updated via ./scripts/pull-all.sh
+repos/
+
+# Local virtual environments & package caches
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Heavy rendered outputs (keep source code & scripts in projects/)
+projects/**/out/
+projects/**/*.mp4
+projects/**/*.mov
+projects/**/*.wav
+projects/**/*.mp3
